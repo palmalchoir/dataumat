@@ -5,6 +5,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1d2433;--mute:#667085;--line:#d9dee7;--bg:#f4f6f9;--card:#fff;--main:#25456b;--main2:#e6edf6;--warn:#a43a2f}
 *{box-sizing:border-box}
@@ -74,17 +77,76 @@ dialog{max-height:92vh;overflow:auto}
 #f_box select{padding:8px;border:1px solid var(--line);border-radius:4px;background:#fff;max-width:190px}
 button:disabled{opacity:.4;cursor:default}
 #all tr:hover td{background:var(--main2)}
+
+/* ===== Tampilan baru ===== */
+:root{--navy:#1b2a49;--gold:#b8862b;--ui:'Instrument Sans',system-ui,sans-serif;--serif:'Newsreader',Georgia,serif}
+body{font-family:var(--ui);font-size:15px;background:var(--bg)}
+button,input,select,textarea{font-family:var(--ui)}
+h1,h2,h3{font-family:var(--serif);font-weight:600}
+button{border-radius:6px;font-weight:500}
+th{background:#eef2f7;color:#3b4658}
+.card{border-radius:8px}.card h3{font-size:18px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--navy);color:#b9c5d8;display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh;gap:4px}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px 20px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand svg{width:38px;height:38px;flex:none}.brand b{display:block;font:600 17px/1.15 var(--serif);color:#fff}.brand small{font-size:12px;color:#93a3bd}
+.nav{display:flex;flex-direction:column;gap:2px}
+.side .tab{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-radius:6px;color:#b9c5d8;padding:10px 12px;font:500 14px var(--ui)}
+.side .tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side .tab:hover{background:rgba(255,255,255,.07);color:#fff}
+.side .tab.on{background:rgba(255,255,255,.11);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.side .sp1{flex:1}
+.who{font-size:13px;color:#93a3bd;padding:0 8px 6px;word-break:break-all}
+.side-btn{background:none;border:1px solid rgba(255,255,255,.2);color:#dbe3ef;width:100%}
+.side-btn:hover{background:rgba(255,255,255,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:16px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{margin:0;font-size:25px;line-height:1.15}.top .sub{font-size:13px;color:var(--mute)}
+#dash,#akun,#imp,#all{padding:24px 28px!important}main#data{padding:24px 28px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.donut{gap:12px}.donut svg{width:100px;height:100px}.leg{min-width:0}.leg em{white-space:nowrap;padding-left:6px}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:16px 18px}
+.kpi b{font:600 40px/1 var(--serif);letter-spacing:-.01em}.kpi span{display:block;margin-top:8px}
+.kpi:first-child{background:var(--navy);border-color:var(--navy);border-top-color:var(--gold)}
+.kpi:first-child b,.kpi:first-child span{color:#fff}
+.grid{gap:16px}.grid .card{padding:18px}
+#login{inset:0;z-index:50;background:#fff;place-items:stretch;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.lg-art{background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:44px;overflow:hidden}
+.rose{width:min(440px,80%);margin:auto;display:block;filter:drop-shadow(0 0 40px rgba(228,194,122,.18))}
+.lg-title{align-self:flex-start}.lg-title h2{margin:0;font-size:38px;line-height:1.1}.lg-title p{margin:6px 0 0;color:#a9b7cf;font-size:16px}
+.lg-form{display:grid;place-items:center;padding:32px}
+.lg-box{width:min(380px,100%)}.lg-box h1{margin:22px 0 4px;font-size:30px}.lg-box p{color:var(--mute)}
+.lg-box label{margin-top:14px}
+.lg-box input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.seg{display:flex;background:#eef2f7;border-radius:8px;padding:3px}
+.seg button{flex:1;background:none;border:0;color:var(--mute);padding:8px}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.btn-main{width:100%;margin-top:20px;padding:12px;font-size:15px;background:var(--navy);border-color:var(--navy)}
+.btn-ghost{width:100%;background:#fff;color:var(--navy);border:1px solid var(--line);padding:11px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px}
+ .brand{border:0;padding:0 8px 0 0;margin:0}.brand small{display:none}.nav{flex-direction:row;flex-wrap:wrap}.side .tab{width:auto;padding:8px 10px}.side .tab span{display:none}
+ .side .sp1,.who{display:none}.side-btn{width:auto}.top{position:static;padding:14px 16px}
+ #dash,#akun,#imp,#all{padding:16px!important}main#data{padding:16px}
+ #login{grid-template-columns:1fr}.lg-art{padding:24px;flex-direction:row;align-items:center;gap:16px}.rose{width:88px;margin:0}.lg-title h2{font-size:24px}
+}
+@media print{.side,.top,#data,#all,#imp,#akun{display:none!important}.app{display:block}#dash{display:block!important}}
 </style>
 </head>
 <body>
-<div id="login"><form class="card" onsubmit="doLogin();return false"><h2 style="margin-top:0">Masuk</h2><p style="margin-top:0;color:var(--mute)">Pendataan Umat Lingkungan Santo Paulus Malang</p>
-<label>Email</label><input id="l_u" type="email" autocomplete="username"><label>Kata sandi</label><input id="l_p" type="password" autocomplete="current-password">
-<button style="margin-top:14px;width:100%">Masuk</button>
-<button type="button" id="btnTamu" class="alt" style="margin-top:8px;width:100%" onclick="doTamu()">Masuk sebagai tamu (hanya lihat)</button>
-<button type="button" class="alt" style="margin-top:8px;width:100%" onclick="doDaftar()">Daftar akun umat baru</button><p id="l_err"></p></form></div>
-<header><h1>Pendataan Umat Lingkungan Santo Paulus Malang</h1><span id="sum"></span></header>
-<nav class="tabs"><button class="tab on adm" id="t1" onclick="tab(1)">Dashboard</button><button class="tab adm" id="t1b" style="display:none"></button><button class="tab" id="t2" onclick="tab(2)">Data keluarga</button><button class="tab adm" id="t5" onclick="tab(5)">Data umat</button><button class="tab adm" id="t4" onclick="tab(4)">Impor</button><button class="tab adm" id="t3" onclick="tab(3)">Akun</button><span class="sp1"></span>
-<span id="me" style="font:13px system-ui,sans-serif;color:var(--mute)"></span><button class="alt adm" onclick="window.print()">Cetak laporan</button> <button class="alt adm" onclick="xlsxSemua()">Unduh Excel</button> <button class="alt" id="btnSandi" onclick="gantiSandi()">Ganti sandi</button> <button class="alt" onclick="logout()">Keluar</button></nav>
+<div id="login"><div class="lg-art"><svg class="rose" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="146" fill="none" stroke="#e4c27a" stroke-width="2"/><circle cx="150" cy="150" r="138" fill="none" stroke="#e4c27a" stroke-opacity=".4"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(0 150 150)" fill="#2f7d6d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(30 150 150)" fill="#b8862b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(60 150 150)" fill="#a43a2f" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(90 150 150)" fill="#5b8fc7" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(120 150 150)" fill="#7a4f7d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(150 150 150)" fill="#25456b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(180 150 150)" fill="#2f7d6d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(210 150 150)" fill="#b8862b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(240 150 150)" fill="#a43a2f" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(270 150 150)" fill="#5b8fc7" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(300 150 150)" fill="#7a4f7d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(330 150 150)" fill="#25456b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(15 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(45 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(75 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(105 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(135 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(165 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(195 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(225 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(255 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(285 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(315 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><ellipse cx="150" cy="118" rx="9" ry="22" transform="rotate(345 150 150)" fill="#1b2a49" stroke="#e4c27a" stroke-width="1.2"/><circle cx="150" cy="150" r="20" fill="#e4c27a"/><circle cx="150" cy="150" r="8" fill="#1b2a49"/></svg>
+<div class="lg-title"><h2>Lingkungan Santo Paulus</h2><p>Malang</p></div></div>
+<div class="lg-form"><form class="lg-box" onsubmit="LM=='masuk'?doLogin():doDaftar();return false">
+<div class="seg"><button type="button" id="m1" class="on" onclick="modeLogin('masuk')">Masuk</button><button type="button" id="m2" onclick="modeLogin('daftar')">Daftar</button></div>
+<h1 id="l_h">Selamat datang</h1><p id="l_p2" style="margin:0 0 6px">Masuk untuk mengelola data umat lingkungan.</p>
+<label>Email</label><input id="l_u" type="email" autocomplete="username" placeholder="nama@email.com">
+<label>Kata sandi</label><input id="l_p" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter">
+<button class="btn-main" id="l_go">Masuk</button><p id="l_err" style="margin:10px 0 0"></p>
+<div class="or">atau</div><button type="button" class="btn-ghost" id="btnTamu" onclick="doTamu()">Lihat statistik sebagai tamu</button></form></div></div>
+<div class="app"><aside class="side"><div class="brand"><svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(0 150 150)" fill="#2f7d6d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(30 150 150)" fill="#b8862b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(60 150 150)" fill="#a43a2f" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(90 150 150)" fill="#5b8fc7" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(120 150 150)" fill="#7a4f7d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(150 150 150)" fill="#25456b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(180 150 150)" fill="#2f7d6d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(210 150 150)" fill="#b8862b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(240 150 150)" fill="#a43a2f" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(270 150 150)" fill="#5b8fc7" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(300 150 150)" fill="#7a4f7d" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><ellipse cx="150" cy="84" rx="21" ry="54" transform="rotate(330 150 150)" fill="#25456b" fill-opacity=".92" stroke="#e4c27a" stroke-width="1.6"/><circle cx="150" cy="150" r="22" fill="#e4c27a"/></svg><div><b>St. Paulus</b><small>Lingkungan Malang</small></div></div>
+<nav class="nav"><button class="tab adm on" id="t1" onclick="tab(1)"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 8h6V4h-6z"/></svg><span>Dashboard</span></button><button class="tab adm" id="t5" onclick="tab(5)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg><span>Data umat</span></button><button class="tab" id="t2" onclick="tab(2)"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Data keluarga</span></button><button class="tab adm" id="t4" onclick="tab(4)"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Impor Excel</span></button><button class="tab adm" id="t3" onclick="tab(3)"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Akun</span></button></nav><span class="sp1"></span>
+<div class="who" id="me"></div><button class="side-btn" id="btnSandi" onclick="gantiSandi()">Ganti sandi</button><button class="side-btn" onclick="logout()">Keluar</button></aside>
+<div class="content"><div class="top"><div><h1 id="ptitle">Dashboard</h1><div class="sub" id="sum"></div></div>
+<div class="row"><button class="alt adm" onclick="window.print()">Cetak laporan</button><button class="alt adm" onclick="xlsxSemua()">Unduh Excel</button></div></div>
 <section id="dash"></section>
 <section id="akun" style="display:none;max-width:1200px;margin:auto;padding:16px"></section>
 <section id="all" style="display:none;max-width:1400px;margin:auto;padding:16px"><div class="card">
@@ -101,6 +163,7 @@ button:disabled{opacity:.4;cursor:default}
   <section class="card" id="detail"><div class="empty">Pilih keluarga di sebelah kiri, atau tambah keluarga baru.</div></section>
 </main>
 
+</div></div>
 <dialog id="dKel"><form method="dialog" onsubmit="return false">
   <h3 style="margin-top:0">Data keluarga</h3>
   <label>Nama kepala keluarga *</label><input id="k_kepala">
@@ -204,7 +267,8 @@ const API={
 function call(fn,args,ok){API[fn](...args).then(ok).catch(e=>{msg(e.message);if(/JWT|session/i.test(e.message))keluar()})}
 function load(){API.getData().then(d=>{D=d;if(ME.role==='umat'&&D.keluarga[0])sel=D.keluarga[0].ID;render()}).catch(e=>msg('Gagal memuat: '+e.message))}
 async function masuk(session){
-  const{data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  const{data:p,error:pe}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  if(pe){await sb.auth.signOut();throw new Error('Gagal membaca profil: '+pe.message)}
   if(!p||p.status!=='aktif'){await sb.auth.signOut();throw new Error(p&&p.status==='ditolak'?'Akun ditolak atau dinonaktifkan admin.':'Akun menunggu persetujuan admin.')}
   ME={email:p.email,role:p.role,idKel:p.id_keluarga||''};$('login').style.display='none';start()}
 async function doLogin(){$('l_err').textContent='';try{const r=await sb.auth.signInWithPassword({email:$('l_u').value.trim(),password:$('l_p').value});
@@ -390,6 +454,10 @@ function renderAll(){const r=allRows(),N=25,pages=Math.max(1,Math.ceil(r.length/
   $('all_p').innerHTML=`<button class="alt" ${PG?'':'disabled'} onclick="PG--;renderAll()">Sebelumnya</button><span style="font:13px system-ui,sans-serif;color:var(--mute)">Halaman ${PG+1} dari ${pages}</span><button class="alt" ${PG<pages-1?'':'disabled'} onclick="PG++;renderAll()">Berikutnya</button>`}
 function editUmat(id){const a=D.anggota.find(x=>x.ID===id);if(!a)return;sel=a['ID Keluarga'];formAng(id)}
 function sortAll(k){if(SK===k)SD=-SD;else{SK=k;SD=1}renderAll()}
+let LM='masuk';function modeLogin(m){LM=m;const d=m==='daftar';$('m1').classList.toggle('on',!d);$('m2').classList.toggle('on',d);
+  $('l_h').textContent=d?'Buat akun umat':'Selamat datang';$('l_p2').textContent=d?'Setelah mendaftar, akun aktif setelah disetujui admin lingkungan.':'Masuk untuk mengelola data umat lingkungan.';
+  $('l_go').textContent=d?'Daftar':'Masuk';$('l_err').textContent=''}
+(()=>{const T=['','Dashboard','Data keluarga','Akun pengguna','Impor dari Excel','Data seluruh umat'],o=tab;tab=function(n){o(n);$('ptitle').textContent=T[n]}})();
 pulihkan();
 </script>
 </body>
