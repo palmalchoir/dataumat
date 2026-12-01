@@ -131,6 +131,23 @@ th{background:#eef2f7;color:#3b4658}
  #login{grid-template-columns:1fr}.lg-art{padding:24px;flex-direction:row;align-items:center;gap:16px}.rose{width:88px;margin:0}.lg-title h2{font-size:24px}
 }
 @media print{.side,.top,#data,#all,#imp,#akun{display:none!important}.app{display:block}#dash{display:block!important}}
+
+.only-m{display:none}
+#all_t td,#all_t th{white-space:normal;padding:6px 7px;font-size:12.5px}
+#all_t td[data-l="Nama"]{min-width:150px;font-weight:600}#all_t td[data-l="Keluarga"]{min-width:130px}
+main#data{grid-template-columns:320px minmax(0,1fr)}#detail{min-width:0}
+@media(max-width:900px){
+ main#data{grid-template-columns:minmax(0,1fr)}.only-m{display:block}
+ #f_box select{flex:1 1 calc(50% - 8px);max-width:none;min-width:0}
+ table.rs,table.rs tbody{display:block}
+ table.rs tr{display:block;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fff}
+ table.rs tr:first-child{display:none}
+ #all_t td,#detail td{display:flex;gap:10px;border:0;padding:3px 0;white-space:normal;font-size:14px}
+ table.rs td:empty{display:none}
+ table.rs td::before{content:attr(data-l);flex:0 0 112px;color:var(--mute);font-size:12px;padding-top:2px}
+ table.rs td[data-l=""]::before{display:none}table.rs td[data-l=""]{padding-top:8px;gap:8px}
+ table.rs td[data-l="Nama"]{font-weight:600;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -312,20 +329,19 @@ function pick(id){sel=id;renderList();renderDetail()}
 function renderDetail(){
   const k=D.keluarga.find(x=>x.ID===sel);
   if(!k){$('detail').innerHTML='<div class="empty">Pilih keluarga di sebelah kiri, atau tambah keluarga baru.</div>';return}
-  const m=members(k.ID);
+  const m=members(k.ID).sort(urutAng);
   $('detail').innerHTML=`<div class="row sp"><h2 style="margin:0">Keluarga ${esc(k['Kepala Keluarga'])}</h2>
   <div class="row"><button class="alt" onclick="formKel('${k.ID}')">Ubah</button>${ME.role==='admin'?`<button class="del" onclick="delKel('${k.ID}')">Hapus</button>`:''}</div></div>
   <dl><dt>No KK</dt><dd>${esc(k['No KK'])||'-'}</dd><dt>Alamat</dt><dd>${esc(k.Alamat)||'-'}</dd><dt>Tgl pernikahan</dt><dd>${tglNikah(k['Tgl Pernikahan'])}</dd>
   <dt>Telepon</dt><dd>${esc(k.Telepon)||'-'}</dd><dt>Status rumah</dt><dd>${esc(k['Status Rumah'])||'-'}</dd><dt>Catatan</dt><dd>${esc(k.Catatan)||'-'}</dd></dl>
   <div class="row sp" style="margin-bottom:8px"><b>Anggota keluarga (${m.length})</b><button onclick="formAng()">Tambah anggota</button></div>
-  <div class="tw">${m.length?`<table><tr><th>Nama</th><th>Hubungan</th><th>L/P</th><th>Tgl lahir</th><th>Baptis</th><th>Pendidikan</th><th>Status kerja</th><th>Pekerjaan/instansi</th><th>Komuni</th><th>Krisma</th><th>Perkawinan</th><th>Pelayanan</th><th></th></tr>`+
-  m.map(a=>`<tr><td>${esc(a.Nama)}</td><td>${esc(a.Hubungan)}</td><td>${esc(a['Jenis Kelamin'])[0]||''}</td><td>${esc(a['Tgl Lahir'])}</td><td>${esc(a['Status Baptis'])}</td><td>${esc(a.Pendidikan)}</td><td>${esc(a['Status Pekerjaan'])}</td><td>${esc(a['Jenis Pekerjaan/Instansi'])}</td><td>${esc(a.Komuni)}</td><td>${esc(a.Krisma)}</td><td>${esc(a['Status Perkawinan'])}</td><td>${esc(a.Pelayanan)}</td>
-  <td><button class="alt" onclick="formAng('${a.ID}')">Ubah</button> <button class="del" onclick="delAng('${a.ID}')">Hapus</button></td></tr>`).join('')+'</table>':'<div class="empty">Belum ada anggota. Mulai dengan menambahkan kepala keluarga.</div>'}</div>`;
+  <div class="tw">${m.length?`<table class="rs"><tr>${DC.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr>`+
+  m.map(a=>`<tr>${DC.map(c=>`<td data-l="${c[1]}">${esc(c[0]==='Jenis Kelamin'?(a[c[0]]||'')[0]||'':a[c[0]])}</td>`).join('')}<td data-l=""><button class="alt" onclick="formAng('${a.ID}')">Ubah</button> <button class="del" onclick="delAng('${a.ID}')">Hapus</button></td></tr>`).join('')+'</table>':'<div class="empty">Belum ada anggota. Mulai dengan menambahkan kepala keluarga.</div>'}</div>`;
 }
 function formKel(id){
   editKel=id||null;const k=D.keluarga.find(x=>x.ID===id)||{};
   $('k_kepala').value=k['Kepala Keluarga']||'';$('k_kk').value=k['No KK']||'';$('k_tel').value=k.Telepon||'';$('k_alamat').value=k.Alamat||'';
-  $('k_nikah').value=k['Tgl Pernikahan']||'';$('k_rumah').value=k['Status Rumah']||'Milik sendiri';$('k_cat').value=k.Catatan||'';$('dKel').showModal();
+  $('k_nikah').value=k['Tgl Pernikahan']||'';setSel('k_rumah',id?(k['Status Rumah']||''):'Milik sendiri');$('k_cat').value=k.Catatan||'';$('dKel').showModal();
 }
 function saveKel(){
   const n=$('k_kepala').value.trim();if(!n){msg('Nama kepala keluarga wajib diisi');return}
@@ -334,19 +350,25 @@ function saveKel(){
   call('simpanKeluarga',[o],id=>{$('dKel').close();sel=id;msg('Keluarga tersimpan');load()});
 }
 function delKel(id){if(confirm('Hapus keluarga ini beserta seluruh anggotanya?'))call('hapusKeluarga',[id],()=>{sel=null;msg('Keluarga dihapus');load()})}
+function setSel(id,v){const el=$(id);el.querySelectorAll('.x').forEach(o=>o.remove());
+  if(!el.querySelector('option[value=""]')){const b=document.createElement('option');b.value='';b.textContent='(belum diisi)';el.prepend(b)}
+  if(v&&![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=o.textContent=v;o.className='x';el.append(o)}
+  el.value=v||''}
+let PELX=[];
 function formAng(id){
-  editAng=id||null;const a=D.anggota.find(x=>x.ID===id)||{};
-  $('a_nama').value=a.Nama||'';$('a_hub').value=a.Hubungan||(members(sel).length?'Anak':'Kepala Keluarga');$('a_jk').value=a['Jenis Kelamin']||'Laki-laki';
-  $('a_lahir').value=a['Tgl Lahir']||'';$('a_baptis').value=a['Status Baptis']||'Sudah dibaptis';$('a_pend').value=a.Pendidikan||'SMA/SMK';
-  $('a_kerja').value=a['Status Pekerjaan']||'Bekerja';$('a_jenis').value=a['Jenis Pekerjaan/Instansi']||'';$('a_cat').value=a.Catatan||'';
-  $('a_komuni').value=a.Komuni||'Belum';$('a_krisma').value=a.Krisma||'Belum';$('a_kawin').value=a['Status Perkawinan']||'Belum menikah';
-  const pl=(a.Pelayanan||'').split(', ');$('a_pel').querySelectorAll('input').forEach(i=>i.checked=pl.includes(i.value));$('dAng').showModal();
+  editAng=id||null;const a=D.anggota.find(x=>x.ID===id)||{},nw=!id,d=(x,y)=>nw?y:(x||'');
+  $('a_nama').value=a.Nama||'';setSel('a_hub',d(a.Hubungan,members(sel).length?'Anak':'Kepala Keluarga'));setSel('a_jk',d(a['Jenis Kelamin'],'Laki-laki'));
+  $('a_lahir').value=a['Tgl Lahir']||'';setSel('a_baptis',d(a['Status Baptis'],'Sudah dibaptis'));setSel('a_pend',d(a.Pendidikan,'SMA/SMK'));
+  setSel('a_kerja',d(a['Status Pekerjaan'],'Bekerja'));$('a_jenis').value=a['Jenis Pekerjaan/Instansi']||'';$('a_cat').value=a.Catatan||'';
+  setSel('a_komuni',d(a.Komuni,'Belum'));setSel('a_krisma',d(a.Krisma,'Belum'));setSel('a_kawin',d(a['Status Perkawinan'],'Belum menikah'));
+  const pl=(a.Pelayanan||'').split(', ').filter(Boolean);PELX=pl.filter(x=>!PEL.includes(x));
+  $('a_pel').querySelectorAll('input').forEach(i=>i.checked=pl.includes(i.value));$('dAng').showModal();
 }
 function saveAng(){
   const n=$('a_nama').value.trim();if(!n){msg('Nama wajib diisi');return}
   const o={ID:editAng||'','ID Keluarga':sel,Nama:n,Hubungan:$('a_hub').value,'Jenis Kelamin':$('a_jk').value,'Tgl Lahir':$('a_lahir').value,
     'Status Baptis':$('a_baptis').value,Pendidikan:$('a_pend').value,'Status Pekerjaan':$('a_kerja').value,'Jenis Pekerjaan/Instansi':$('a_jenis').value.trim(),Catatan:$('a_cat').value.trim(),Komuni:$('a_komuni').value,Krisma:$('a_krisma').value,'Status Perkawinan':$('a_kawin').value,
-    Pelayanan:[...$('a_pel').querySelectorAll('input:checked')].map(i=>i.value).join(', ')};
+    Pelayanan:[...[...$('a_pel').querySelectorAll('input:checked')].map(i=>i.value),...PELX].join(', ')};
   call('simpanAnggota',[o],()=>{$('dAng').close();msg('Anggota tersimpan');load()});
 }
 function delAng(id){if(confirm('Hapus anggota ini?'))call('hapusAnggota',[id],()=>{msg('Anggota dihapus');load()})}
@@ -430,7 +452,7 @@ const TPL='UEsDBBQAAAAIAA0mfl1Gx01IlQAAAM0AAAAQAAAAZG9jUHJvcHMvYXBwLnhtbE3PTQvCM
 function tplXlsx(){const b=atob(TPL),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));l.download='template-impor-umat.xlsx';l.click()}
 
-let PG=0,SK='Nama',SD=1;
+let PG=0,SK='Kepala Keluarga',SD=1;
 const FLT=[['Jenis Kelamin',['Laki-laki','Perempuan']],['Pendidikan',OPT.a_pend],['Status Pekerjaan',OPT.a_kerja],['Status Baptis',OPT.a_baptis],['Komuni',OPT.a_komuni],['Krisma',OPT.a_krisma],['Status Perkawinan',OPT.a_kawin],['Pelayanan',PEL]];
 $('f_box').innerHTML=FLT.map((f,i)=>`<select id="f${i}" onchange="PG=0;renderAll()"><option value="">${f[0]}: semua</option>${f[1].map(o=>`<option>${o}</option>`).join('')}</select>`).join('')+
  `<select id="f_u" onchange="PG=0;renderAll()"><option value="">Usia: semua</option><option value="anak">Anak (0-12)</option><option value="remaja">Remaja (13-17)</option><option value="muda">Dewasa muda (18-25)</option><option value="dewasa">Dewasa (26-59)</option><option value="lansia">Lansia (60+)</option><option value="kosong">Tanpa tanggal lahir</option></select>`;
@@ -446,12 +468,12 @@ function allRows(){
     if(u){const x=a.Usia===''?null:+a.Usia;
       const ok={anak:x!=null&&x<=12,remaja:x!=null&&x>=13&&x<=17,muda:x!=null&&x>=18&&x<=25,dewasa:x!=null&&x>=26&&x<=59,lansia:x!=null&&x>=60,kosong:x==null}[u];if(!ok)return false}
     return true});
-  r.sort((a,b)=>{const x=a[SK],y=b[SK];const c=SK==='Usia'?(x===''?-1:+x)-(y===''?-1:+y):String(x).localeCompare(String(y),'id');return c*SD||String(a.Nama).localeCompare(String(b.Nama),'id')});
+  r.sort((a,b)=>{const x=a[SK],y=b[SK];const c=SK==='Usia'?(x===''?-1:+x)-(y===''?-1:+y):String(x).localeCompare(String(y),'id');return c*SD||urutAng(a,b)||String(a.Nama).localeCompare(String(b.Nama),'id')});
   return r}
 function renderAll(){const r=allRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PG>=pages)PG=pages-1;const v=r.slice(PG*N,PG*N+N);
   $('all_n').textContent='('+r.length+' dari '+D.anggota.length+' jiwa)';
-  $('all_t').innerHTML=r.length?`<table><tr><th>Aksi</th>${ACOL.map(c=>`<th style="cursor:pointer" onclick="sortAll('${c[0]}')">${c[1]}${SK===c[0]?(SD>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
-    v.map(a=>`<tr style="cursor:pointer" title="Buka data keluarga" onclick="pick('${a['ID Keluarga']}');tab(2)"><td style="white-space:nowrap"><button class="alt" onclick="event.stopPropagation();editUmat('${a.ID}')">Edit</button> <button class="del" onclick="event.stopPropagation();delAng('${a.ID}')">Hapus</button></td>${ACOL.map(c=>`<td>${esc(a[c[0]])}</td>`).join('')}</tr>`).join('')+'</table>':'<div class="empty">Tidak ada data yang cocok.</div>';
+  $('all_t').innerHTML=r.length?`<table class="rs"><tr><th>Aksi</th>${ACOL.map(c=>`<th style="cursor:pointer" onclick="sortAll('${c[0]}')">${c[1]}${SK===c[0]?(SD>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
+    v.map(a=>`<tr style="cursor:pointer" title="Buka data keluarga" onclick="pick('${a['ID Keluarga']}');tab(2)"><td data-l="" style="white-space:nowrap"><button class="alt" onclick="event.stopPropagation();editUmat('${a.ID}')">Edit</button> <button class="del" onclick="event.stopPropagation();delAng('${a.ID}')">Hapus</button></td>${ACOL.map(c=>`<td data-l="${c[1]}">${esc(a[c[0]])}</td>`).join('')}</tr>`).join('')+'</table>':'<div class="empty">Tidak ada data yang cocok.</div>';
   $('all_p').innerHTML=`<button class="alt" ${PG?'':'disabled'} onclick="PG--;renderAll()">Sebelumnya</button><span style="font:13px system-ui,sans-serif;color:var(--mute)">Halaman ${PG+1} dari ${pages}</span><button class="alt" ${PG<pages-1?'':'disabled'} onclick="PG++;renderAll()">Berikutnya</button>`}
 function editUmat(id){const a=D.anggota.find(x=>x.ID===id);if(!a)return;sel=a['ID Keluarga'];formAng(id)}
 function sortAll(k){if(SK===k)SD=-SD;else{SK=k;SD=1}renderAll()}
@@ -459,6 +481,10 @@ let LM='masuk';function modeLogin(m){LM=m;const d=m==='daftar';$('m1').classList
   $('l_h').textContent=d?'Buat akun umat':'Selamat datang';$('l_p2').textContent=d?'Setelah mendaftar, akun aktif setelah disetujui admin lingkungan.':'Masuk untuk mengelola data umat lingkungan.';
   $('l_go').textContent=d?'Daftar':'Masuk';$('l_err').textContent=''}
 (()=>{const T=['','Dashboard','Data keluarga','Akun pengguna','Impor dari Excel','Data seluruh umat'],o=tab;tab=function(n){o(n);$('ptitle').textContent=T[n]}})();
+const URUT={'Kepala Keluarga':0,Istri:1,Suami:1,Anak:2,Menantu:3,Cucu:4,'Orang Tua':5,Saudara:6,Lainnya:7};
+function urutAng(a,b){const x=URUT[a.Hubungan]??8,y=URUT[b.Hubungan]??8;if(x!==y)return x-y;const l=a['Tgl Lahir']||'9999',m=b['Tgl Lahir']||'9999';return l<m?-1:l>m?1:0}
+const DC=[['Nama','Nama'],['Hubungan','Hubungan'],['Jenis Kelamin','L/P'],['Tgl Lahir','Tgl lahir'],['Status Baptis','Baptis'],['Pendidikan','Pendidikan'],['Status Pekerjaan','Status kerja'],['Jenis Pekerjaan/Instansi','Pekerjaan/instansi'],['Komuni','Komuni'],['Krisma','Krisma'],['Status Perkawinan','Perkawinan'],['Pelayanan','Pelayanan']];
+$('f_box').insertAdjacentHTML('beforeend','<select id="f_sort" class="only-m" onchange="SK=this.value;SD=1;PG=0;renderAll()">'+ACOL.map(c=>`<option value="${c[0]}">Urutkan: ${c[1]}</option>`).join('')+'</select>');$('f_sort').value=SK;
 pulihkan();
 </script>
 </body>
