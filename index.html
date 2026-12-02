@@ -148,6 +148,35 @@ main#data{grid-template-columns:320px minmax(0,1fr)}#detail{min-width:0}
  table.rs td[data-l=""]::before{display:none}table.rs td[data-l=""]{padding-top:8px;gap:8px}
  table.rs td[data-l="Nama"]{font-weight:600;font-size:15px}
 }
+
+/* ===== Dashboard interaktif ===== */
+.hero{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:32px;align-items:center;background:var(--navy);color:#fff;border-radius:12px;padding:28px 32px;margin-bottom:16px}
+.hero h2{margin:0;font-size:19px;font-weight:500;color:#c9d4e6}
+.hero-n{font:600 76px/1 var(--serif);letter-spacing:-.02em;margin:8px 0 2px}
+.hero-s{color:#a9b7cf}.hero-a{display:inline-block;margin-top:14px;color:#e4c27a;font-weight:500;cursor:pointer}.hero-a:hover{text-decoration:underline}
+.hero-t{font-size:13px;color:#a9b7cf;margin-bottom:8px}
+.strip{display:flex;gap:3px;height:38px}.strip>div{flex:var(--w) 1 0;min-width:5px;border-radius:5px;transition:transform .15s,filter .15s}
+.strip>div[data-go]:hover{transform:scaleY(1.18);filter:brightness(1.15)}
+.sl{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px;color:#cbd5e5}.sl span{display:inline-flex;gap:7px;align-items:center}.sl i{width:10px;height:10px;border-radius:3px}.sl b{color:#fff}
+.sl span[data-go]:hover{color:#fff}
+.kpi:first-child{background:#fff;border-color:var(--line);border-top-color:var(--c)}.kpi:first-child b{color:var(--c)}.kpi:first-child span{color:var(--mute)}
+.kpi{transition:transform .18s,box-shadow .18s}
+.kpi[data-go]:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(27,42,73,.13)}
+.kgo{display:block;font-style:normal;font-size:12px;color:var(--main);margin-top:6px;opacity:0;transform:translateX(-4px);transition:.2s}.kpi:hover .kgo,.kpi:focus-visible .kgo{opacity:1;transform:none}
+.hint{color:var(--mute);font-size:13px;margin:0 0 14px}
+[data-go]{cursor:pointer}[data-go]:focus-visible{outline:3px solid #8fb1dc;outline-offset:2px;border-radius:6px}
+.seg{transition:stroke-width .15s}.seg[data-go]:hover{stroke-width:25}
+.lg{padding:3px 6px;border-radius:6px}.lg[data-go]:hover{background:var(--main2)}
+#dash .hb{display:flex;flex-direction:column;align-items:stretch;gap:2px}.lg{flex-wrap:nowrap;align-items:flex-start}.lg i{margin-top:4px;flex:none}.leg em{font-size:12.5px}
+.hr{display:grid;grid-template-columns:130px 1fr 36px;gap:8px;align-items:center;padding:5px 6px;border-radius:6px}.hr[data-go]:hover{background:var(--main2)}
+.hr .hl{font-size:13px}.hr .t u{transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.pyr [data-go]:hover u{filter:brightness(1.25)}.pyr u{transition:filter .15s}
+.grid .card{animation:rise .5s ease both;animation-delay:calc(var(--i)*45ms)}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--main2);color:var(--main);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;margin:10px 0 0}
+.chip button{background:none;border:0;color:var(--main);padding:0 7px;font-size:13px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding:22px;gap:20px}.hero-n{font-size:58px}.hr{grid-template-columns:110px 1fr 32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -176,7 +205,7 @@ main#data{grid-template-columns:320px minmax(0,1fr)}#detail{min-width:0}
   <section class="card">
     <div class="row sp"><b>Daftar keluarga</b><button class="adm" onclick="formKel()">Tambah keluarga</button></div>
     <input class="search" id="q" placeholder="Cari nama, alamat, atau No KK" oninput="renderList()" style="margin-top:10px">
-    <div class="list" id="list"></div>
+    <div id="kf"></div><div class="list" id="list"></div>
   </section>
   <section class="card" id="detail"><div class="empty">Pilih keluarga di sebelah kiri, atau tambah keluarga baru.</div></section>
 </main>
@@ -321,7 +350,7 @@ function render(){
 function members(id){return D.anggota.filter(a=>a['ID Keluarga']===id)}
 function renderList(){
   const q=$('q').value.toLowerCase();
-  const rows=D.keluarga.filter(k=>(k['Kepala Keluarga']+k.Alamat+k['No KK']).toLowerCase().includes(q))
+  const rows=D.keluarga.filter(k=>(k['Kepala Keluarga']+k.Alamat+k['No KK']).toLowerCase().includes(q)&&(!KF||KF.fn(k)))
     .sort((a,b)=>a['Kepala Keluarga'].localeCompare(b['Kepala Keluarga']));
   $('list').innerHTML=rows.length?rows.map(k=>`<div class="item ${k.ID===sel?'on':''}" onclick="pick('${k.ID}')"><b>${esc(k['Kepala Keluarga'])}</b><small>${esc(k.Alamat||'Alamat belum diisi')} (${members(k.ID).length} jiwa)</small></div>`).join(''):'<div class="empty">Belum ada data.</div>';
 }
@@ -380,44 +409,54 @@ function tab(n){$('dash').style.display=n==1?'block':'none';$('data').style.disp
 function umur(t){if(!t)return null;const d=new Date(t);if(isNaN(d))return null;const n=new Date();let u=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))u--;return u}
 function count(arr,fn,order){const m={};arr.forEach(x=>{const k=fn(x)||'Belum diisi';m[k]=(m[k]||0)+1});
   const ks=order?order.filter(k=>m[k]).concat(Object.keys(m).filter(k=>!order.includes(k))):Object.keys(m).sort((a,b)=>m[b]-m[a]);return ks.map(k=>({label:k,value:m[k]}))}
-function donut(d){const t=d.reduce((a,x)=>a+x.value,0);if(!t)return '<div class="empty">Belum ada data</div>';let off=0;const R=40,L=2*Math.PI*R;
-  const arcs=d.map((x,i)=>{const len=x.value/t*L,c=PAL[i%PAL.length];const e=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${len} ${L-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return e}).join('');
-  return `<div class="donut"><svg viewBox="0 0 120 120" role="img">${arcs}<text x="60" y="64" text-anchor="middle" font-size="18" font-weight="700" fill="#1d2433">${t}</text></svg>
-  <div class="leg">${d.map((x,i)=>`<div><i style="background:${PAL[i%PAL.length]}"></i>${esc(x.label)}<em>${x.value} (${Math.round(x.value/t*100)}%)</em></div>`).join('')}</div></div>`}
-function hbar(d,c){const mx=Math.max(1,...d.map(x=>x.value));if(!d.length)return '<div class="empty">Belum ada data</div>';
-  return `<div class="hb">${d.map(x=>`<span>${esc(x.label)}</span><div class="t"><u style="width:${x.value/mx*100}%;background:${c}"></u></div><span class="n">${x.value}</span>`).join('')}</div>`}
-function pyr(A){const G=[['0-5',0,5],['6-12',6,12],['13-17',13,17],['18-25',18,25],['26-45',26,45],['46-59',46,59],['60+',60,200]];
-  const rows=G.map(g=>({g:g[0],L:A.filter(a=>{const u=umur(a['Tgl Lahir']);return u!=null&&u>=g[1]&&u<=g[2]&&a['Jenis Kelamin']=='Laki-laki'}).length,
-    P:A.filter(a=>{const u=umur(a['Tgl Lahir']);return u!=null&&u>=g[1]&&u<=g[2]&&a['Jenis Kelamin']=='Perempuan'}).length}));
-  const mx=Math.max(1,...rows.map(r=>Math.max(r.L,r.P)));
+const UG=[['0-5',0,5],['6-12',6,12],['13-17',13,17],['18-25',18,25],['26-45',26,45],['46-59',46,59],['60+',60,200]];
+const bv=l=>l==='Belum diisi'?'__kosong':l;
+const lamaLbl=k=>{const u=umur(k['Tgl Pernikahan']);return u==null?'Belum diisi':u<5?'< 5 tahun':u<=10?'5-10 tahun':u<=20?'11-20 tahun':u<=30?'21-30 tahun':'> 30 tahun'};
+const besarLbl=k=>{const c=members(k.ID).length;return c>=6?'6+ orang':c+' orang'};
+const LAMA=['< 5 tahun','5-10 tahun','11-20 tahun','21-30 tahun','> 30 tahun','Belum diisi'],BESAR=['0 orang','1 orang','2 orang','3 orang','4 orang','5 orang','6+ orang'];
+const GA=a=>(!a||(ME&&ME.role==='tamu'))?'':' data-go="'+a.go+'"'+(a.f?' data-f="'+esc(a.f)+'" data-v="'+esc(a.v)+'"':'')+(a.f2?' data-f2="'+esc(a.f2)+'" data-v2="'+esc(a.v2)+'"':'')+(a.u?' data-u="'+a.u+'"':'')+(a.kf?' data-kf="'+a.kf+'" data-v="'+esc(a.v)+'"':'')+' tabindex="0"';
+function donut(d,dim){const t=d.reduce((a,x)=>a+x.value,0);if(!t)return '<div class="empty">Belum ada data</div>';let off=0;const R=40,L=2*Math.PI*R;
+  const arcs=d.map((x,i)=>{const len=x.value/t*L,c=PAL[i%PAL.length];const e=`<circle class="seg" r="${R}" cx="60" cy="60" fill="none" stroke="${c}" stroke-width="20" stroke-dasharray="${len} ${L-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"${GA(dim(x))}><title>${esc(x.label)}: ${x.value}</title></circle>`;off+=len;return e}).join('');
+  return `<div class="donut"><svg viewBox="0 0 120 120" role="img">${arcs}<text x="60" y="66" text-anchor="middle" font-size="22" font-weight="600" font-family="Newsreader,Georgia,serif" fill="#1d2433">${t}</text></svg>
+  <div class="leg">${d.map((x,i)=>`<div class="lg"${GA(dim(x))}><i style="background:${PAL[i%PAL.length]}"></i>${esc(x.label)}<em>${x.value} · ${Math.round(x.value/t*100)}%</em></div>`).join('')}</div></div>`}
+function hbar(d,dim,c){const mx=Math.max(1,...d.map(x=>x.value));if(!d.length)return '<div class="empty">Belum ada data</div>';
+  return `<div class="hb">${d.map(x=>`<div class="hr"${GA(x.a||dim(x))}><span class="hl">${esc(x.label)}</span><div class="t"><u style="width:${x.value/mx*100}%;background:${c}"></u></div><span class="n">${x.value}</span></div>`).join('')}</div>`}
+function pyr(A){const cn=(g,jk)=>A.filter(a=>{const u=umur(a['Tgl Lahir']);return u!=null&&u>=g[1]&&u<=g[2]&&a['Jenis Kelamin']===jk}).length;
+  const rows=UG.map(g=>({g:g,L:cn(g,'Laki-laki'),P:cn(g,'Perempuan')}));const mx=Math.max(1,...rows.map(r=>Math.max(r.L,r.P)));
+  const at=(g,jk)=>GA({go:'u',f:'Jenis Kelamin',v:jk,u:g[1]+'-'+g[2]});
   return `<div class="pyr"><b style="text-align:right;color:${C.navy}">Laki-laki</b><span></span><b style="color:${C.brick}">Perempuan</b>`+
-  rows.map(r=>`<div class="l"><small>${r.L}</small><u style="width:${r.L/mx*85}%;background:${C.navy}"></u></div><div class="c">${r.g} th</div><div class="r"><u style="width:${r.P/mx*85}%;background:${C.brick}"></u><small>${r.P}</small></div>`).join('')+'</div>'}
+  rows.map(r=>`<div class="l"${at(r.g,'Laki-laki')}><small>${r.L}</small><u style="width:${r.L/mx*85}%;background:${C.navy}"></u></div><div class="c">${r.g[0]} th</div><div class="r"${at(r.g,'Perempuan')}><u style="width:${r.P/mx*85}%;background:${C.brick}"></u><small>${r.P}</small></div>`).join('')+'</div>'}
 function renderDash(){
-  const K=D.keluarga,A=D.anggota,n=A.length;
-  const ages=A.map(a=>umur(a['Tgl Lahir'])).filter(u=>u!=null);
-  const lansia=ages.filter(u=>u>=60).length,muda=ages.filter(u=>u>=13&&u<=25).length;
+  const K=D.keluarga,A=D.anggota,n=A.length,tm=ME&&ME.role==='tamu';
+  const ages=A.map(a=>umur(a['Tgl Lahir'])),inR=(lo,hi)=>ages.filter(u=>u!=null&&u>=lo&&u<=hi).length;
   const dewasa=A.filter(a=>{const u=umur(a['Tgl Lahir']);return u!=null&&u>=18&&u<=59});
   const aktif=dewasa.filter(a=>['Bekerja','Wiraswasta'].includes(a['Status Pekerjaan'])).length;
-  const nobap=A.filter(a=>a['Status Baptis']!='Sudah dibaptis').length;
-  const kpi=(v,l,c)=>`<div class="kpi" style="--c:${c}"><b>${v}</b><span>${l}</span></div>`;
-  const lama=count(K,k=>{const u=umur(k['Tgl Pernikahan']);return u==null?null:u<5?'< 5 tahun':u<=10?'5-10 tahun':u<=20?'11-20 tahun':u<=30?'21-30 tahun':'> 30 tahun'},['< 5 tahun','5-10 tahun','11-20 tahun','21-30 tahun','> 30 tahun','Belum diisi']);
-  const card=(t,h)=>`<div class="card"><h3>${t}</h3>${h}</div>`;
-  $('dash').innerHTML=(ME&&ME.role==='tamu'?'<p class="empty" style="padding:0 0 10px;text-align:left">Mode tamu: hanya statistik gabungan. Data pribadi tidak ditampilkan, dan tanggal dibulatkan ke tahun.</p>':'')+`<div class="kpis">${kpi(K.length,'Keluarga',C.navy)}${kpi(n,'Jiwa (umat)',C.teal)}${kpi(K.length?(n/K.length).toFixed(1):0,'Rata-rata jiwa per keluarga',C.gold)}
-  ${kpi(muda,'Remaja & OMK (13-25 th)',C.sky)}${kpi(lansia,'Lansia (60+ th)',C.plum)}${kpi(dewasa.length?Math.round(aktif/dewasa.length*100)+'%':'-','Usia 18-59 yang bekerja',C.brick)}</div>
+  const U=f=>x=>({go:'u',f:f,v:bv(x.label)}),Kd=kf=>x=>({go:'k',kf:kf,v:x.label});
+  const sak=(l,f,v)=>({label:l,value:A.filter(a=>a[f]===v).length,a:{go:'u',f:f,v:v}});
+  let ci=0;const card=(t,h)=>`<div class="card" style="--i:${ci++}"><h3>${t}</h3>${h}</div>`;
+  const kpi=(v,l,c,a)=>`<div class="kpi" style="--c:${c}"${GA(a)}><b>${v}</b><span>${l}</span>${tm?'':'<em class="kgo">Lihat data →</em>'}</div>`;
+  const seg=UG.map((g,i)=>({g:g,c:inR(g[1],g[2]),col:PAL[i]})),tot=seg.reduce((s,x)=>s+x.c,0)||1;
+  $('dash').innerHTML=`<div class="hero"><div><h2>Umat Lingkungan Santo Paulus</h2><div class="hero-n">${n}</div><div class="hero-s">jiwa dalam ${K.length} keluarga</div>${tm?'':`<a class="hero-a"${GA({go:'u'})}>Buka seluruh data umat →</a>`}</div>
+  <div><div class="hero-t">Sebaran usia</div><div class="strip">${seg.map(x=>`<div style="--w:${x.c};background:${x.col}"${GA({go:'u',u:x.g[1]+'-'+x.g[2]})} title="${x.g[0]} th: ${x.c} jiwa"></div>`).join('')}</div>
+  <div class="sl">${seg.map(x=>`<span${GA({go:'u',u:x.g[1]+'-'+x.g[2]})}><i style="background:${x.col}"></i>${x.g[0]} th <b>${x.c}</b></span>`).join('')}</div></div></div>
+  <div class="kpis">${kpi(K.length,'Keluarga',C.navy,{go:'k',kf:'semua',v:''})}${kpi(K.length?(n/K.length).toFixed(1):0,'Rata-rata jiwa per keluarga',C.gold,{go:'k',kf:'semua',v:''})}
+  ${kpi(inR(13,25),'Remaja & OMK (13-25 th)',C.sky,{go:'u',u:'13-25'})}${kpi(inR(60,200),'Lansia (60+ th)',C.plum,{go:'u',u:'60-200'})}
+  ${kpi(dewasa.length?Math.round(aktif/dewasa.length*100)+'%':'-','Usia 18-59 yang bekerja',C.brick,{go:'u',u:'18-59'})}</div>
+  ${tm?'':'<p class="hint">Klik kartu, potongan donat, atau batang grafik untuk langsung membuka datanya.</p>'}
   <div class="grid">
   ${card('Komposisi usia dan jenis kelamin',pyr(A))}
-  ${card('Jenis kelamin',donut(count(A,a=>a['Jenis Kelamin'])))}
-  ${card('Status pekerjaan',donut(count(A,a=>a['Status Pekerjaan'])))}
-  ${card('Pendidikan terakhir',hbar(count(A,a=>a.Pendidikan,OPT.a_pend),C.navy))}
-  ${card('Lama pernikahan keluarga',hbar(lama,C.teal))}
-  ${card('Status baptis',donut(count(A,a=>a['Status Baptis'])))}
-  ${card('Status rumah',donut(count(K,k=>k['Status Rumah'])))}
-  ${card('Sakramen (jumlah jiwa yang sudah menerima)',hbar([{label:'Baptis',value:A.filter(a=>a['Status Baptis']=='Sudah dibaptis').length},{label:'Komuni pertama',value:A.filter(a=>a.Komuni=='Sudah').length},{label:'Krisma',value:A.filter(a=>a.Krisma=='Sudah').length},{label:'Pernikahan sakramen',value:A.filter(a=>a['Status Perkawinan']=='Menikah (sakramen)').length}],C.gold))}
-  ${card('Status perkawinan',donut(count(A,a=>a['Status Perkawinan'])))}
-  ${card('Pelayanan dan kategorial',hbar(PEL.map(p=>({label:p,value:A.filter(a=>(a.Pelayanan||'').split(', ').includes(p)).length})).filter(x=>x.value).sort((a,b)=>b.value-a.value),C.plum))}
-  ${card('Besar keluarga',hbar(count(K,k=>{const c=members(k.ID).length;return c>=6?'6+ orang':c+' orang'},['0 orang','1 orang','2 orang','3 orang','4 orang','5 orang','6+ orang']),C.gold))}
+  ${card('Jenis kelamin',donut(count(A,a=>a['Jenis Kelamin']),U('Jenis Kelamin')))}
+  ${card('Status pekerjaan',donut(count(A,a=>a['Status Pekerjaan']),U('Status Pekerjaan')))}
+  ${card('Pendidikan terakhir',hbar(count(A,a=>a.Pendidikan,OPT.a_pend),U('Pendidikan'),C.navy))}
+  ${card('Sakramen (jumlah jiwa yang sudah menerima)',hbar([sak('Baptis','Status Baptis','Sudah dibaptis'),sak('Komuni pertama','Komuni','Sudah'),sak('Krisma','Krisma','Sudah'),sak('Pernikahan sakramen','Status Perkawinan','Menikah (sakramen)')],null,C.gold))}
+  ${card('Status perkawinan',donut(count(A,a=>a['Status Perkawinan']),U('Status Perkawinan')))}
+  ${card('Pelayanan dan kategorial',hbar(PEL.map(p=>({label:p,value:A.filter(a=>(a.Pelayanan||'').split(', ').includes(p)).length,a:{go:'u',f:'Pelayanan',v:p}})).filter(x=>x.value).sort((a,b)=>b.value-a.value),null,C.plum))}
+  ${card('Status baptis',donut(count(A,a=>a['Status Baptis']),U('Status Baptis')))}
+  ${card('Status rumah',donut(count(K,k=>k['Status Rumah']),Kd('rumah')))}
+  ${card('Lama pernikahan keluarga',hbar(count(K,lamaLbl,LAMA),Kd('lama'),C.teal))}
+  ${card('Besar keluarga',hbar(count(K,besarLbl,BESAR),Kd('besar'),C.gold))}
   </div>
-  <p class="empty" style="padding:10px">${nobap?nobap+' jiwa belum dibaptis atau katekumen. ':''}Data usia dihitung dari tanggal lahir; anggota tanpa tanggal lahir tidak masuk grafik usia.</p>`}
+  <p class="empty" style="padding:10px">Data usia dihitung dari tanggal lahir; anggota tanpa tanggal lahir tidak masuk grafik usia.</p>`}
 function unduhXlsx(file,sheet,head,rows){if(typeof XLSX==='undefined'){msg('Pustaka Excel gagal dimuat. Muat ulang halaman.');return}
   const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));ws['!cols']=head.map(h=>({wch:Math.max(12,String(h).length+2)}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);
@@ -454,8 +493,8 @@ function tplXlsx(){const b=atob(TPL),u=new Uint8Array(b.length);for(let i=0;i<b.
 
 let PG=0,SK='Kepala Keluarga',SD=1;
 const FLT=[['Jenis Kelamin',['Laki-laki','Perempuan']],['Pendidikan',OPT.a_pend],['Status Pekerjaan',OPT.a_kerja],['Status Baptis',OPT.a_baptis],['Komuni',OPT.a_komuni],['Krisma',OPT.a_krisma],['Status Perkawinan',OPT.a_kawin],['Pelayanan',PEL]];
-$('f_box').innerHTML=FLT.map((f,i)=>`<select id="f${i}" onchange="PG=0;renderAll()"><option value="">${f[0]}: semua</option>${f[1].map(o=>`<option>${o}</option>`).join('')}</select>`).join('')+
- `<select id="f_u" onchange="PG=0;renderAll()"><option value="">Usia: semua</option><option value="anak">Anak (0-12)</option><option value="remaja">Remaja (13-17)</option><option value="muda">Dewasa muda (18-25)</option><option value="dewasa">Dewasa (26-59)</option><option value="lansia">Lansia (60+)</option><option value="kosong">Tanpa tanggal lahir</option></select>`;
+$('f_box').innerHTML=FLT.map((f,i)=>`<select id="f${i}" onchange="PG=0;renderAll()"><option value="">${f[0]}: semua</option><option value="__kosong">(belum diisi)</option>${f[1].map(o=>`<option>${o}</option>`).join('')}</select>`).join('')+
+ `<select id="f_u" onchange="PG=0;renderAll()"><option value="">Usia: semua</option><option value="0-5">0-5 th</option><option value="6-12">6-12 th</option><option value="13-17">13-17 th</option><option value="18-25">18-25 th</option><option value="26-45">26-45 th</option><option value="46-59">46-59 th</option><option value="60-200">60+ th</option><option value="13-25">13-25 th (remaja &amp; OMK)</option><option value="18-59">18-59 th (usia kerja)</option><option value="kosong">Tanpa tanggal lahir</option></select>`;
 const ACOL=[['Nama','Nama'],['Kepala Keluarga','Keluarga'],['Hubungan','Hubungan'],['Jenis Kelamin','L/P'],['Tgl Lahir','Tgl lahir'],['Usia','Usia'],['Status Baptis','Baptis'],['Komuni','Komuni'],['Krisma','Krisma'],['Status Perkawinan','Perkawinan'],['Pendidikan','Pendidikan'],['Status Pekerjaan','Status kerja'],['Jenis Pekerjaan/Instansi','Pekerjaan/instansi'],['Pelayanan','Pelayanan'],['Alamat','Alamat'],['Telepon','Telepon']];
 function allRows(){
   const km={};D.keluarga.forEach(k=>km[k.ID]=k);
@@ -463,14 +502,14 @@ function allRows(){
   let r=D.anggota.map(a=>{const k=km[a['ID Keluarga']]||{},us=umur(a['Tgl Lahir']);return Object.assign({},a,{'Kepala Keluarga':k['Kepala Keluarga']||'',Alamat:k.Alamat||'',Telepon:k.Telepon||'',Usia:us==null?'':us})});
   r=r.filter(a=>{
     if(q&&!(a.Nama+' '+a['Kepala Keluarga']+' '+a.Alamat).toLowerCase().includes(q))return false;
-    for(let i=0;i<FLT.length;i++){const v=fv[i];if(!v)continue;const f=FLT[i][0];
+    for(let i=0;i<FLT.length;i++){const v=fv[i];if(!v)continue;const f=FLT[i][0];if(v==='__kosong'){if(a[f])return false;continue}
       if(f==='Pelayanan'){if(!(a.Pelayanan||'').split(', ').includes(v))return false}else if(a[f]!==v)return false}
     if(u){const x=a.Usia===''?null:+a.Usia;
-      const ok={anak:x!=null&&x<=12,remaja:x!=null&&x>=13&&x<=17,muda:x!=null&&x>=18&&x<=25,dewasa:x!=null&&x>=26&&x<=59,lansia:x!=null&&x>=60,kosong:x==null}[u];if(!ok)return false}
+      const ok=u==='kosong'?x==null:(x!=null&&x>=+u.split('-')[0]&&x<=+u.split('-')[1]);if(!ok)return false}
     return true});
   r.sort((a,b)=>{const x=a[SK],y=b[SK];const c=SK==='Usia'?(x===''?-1:+x)-(y===''?-1:+y):String(x).localeCompare(String(y),'id');return c*SD||urutAng(a,b)||String(a.Nama).localeCompare(String(b.Nama),'id')});
   return r}
-function renderAll(){const r=allRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PG>=pages)PG=pages-1;const v=r.slice(PG*N,PG*N+N);
+function renderAll(){syncOpts();const r=allRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PG>=pages)PG=pages-1;const v=r.slice(PG*N,PG*N+N);
   $('all_n').textContent='('+r.length+' dari '+D.anggota.length+' jiwa)';
   $('all_t').innerHTML=r.length?`<table class="rs"><tr><th>Aksi</th>${ACOL.map(c=>`<th style="cursor:pointer" onclick="sortAll('${c[0]}')">${c[1]}${SK===c[0]?(SD>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
     v.map(a=>`<tr style="cursor:pointer" title="Buka data keluarga" onclick="pick('${a['ID Keluarga']}');tab(2)"><td data-l="" style="white-space:nowrap"><button class="alt" onclick="event.stopPropagation();editUmat('${a.ID}')">Edit</button> <button class="del" onclick="event.stopPropagation();delAng('${a.ID}')">Hapus</button></td>${ACOL.map(c=>`<td data-l="${c[1]}">${esc(a[c[0]])}</td>`).join('')}</tr>`).join('')+'</table>':'<div class="empty">Tidak ada data yang cocok.</div>';
@@ -485,6 +524,16 @@ const URUT={'Kepala Keluarga':0,Istri:1,Suami:1,Anak:2,Menantu:3,Cucu:4,'Orang T
 function urutAng(a,b){const x=URUT[a.Hubungan]??8,y=URUT[b.Hubungan]??8;if(x!==y)return x-y;const l=a['Tgl Lahir']||'9999',m=b['Tgl Lahir']||'9999';return l<m?-1:l>m?1:0}
 const DC=[['Nama','Nama'],['Hubungan','Hubungan'],['Jenis Kelamin','L/P'],['Tgl Lahir','Tgl lahir'],['Status Baptis','Baptis'],['Pendidikan','Pendidikan'],['Status Pekerjaan','Status kerja'],['Jenis Pekerjaan/Instansi','Pekerjaan/instansi'],['Komuni','Komuni'],['Krisma','Krisma'],['Status Perkawinan','Perkawinan'],['Pelayanan','Pelayanan']];
 $('f_box').insertAdjacentHTML('beforeend','<select id="f_sort" class="only-m" onchange="SK=this.value;SD=1;PG=0;renderAll()">'+ACOL.map(c=>`<option value="${c[0]}">Urutkan: ${c[1]}</option>`).join('')+'</select>');$('f_sort').value=SK;
+let KF=null;
+function syncOpts(){FLT.forEach((f,i)=>{if(f[0]==='Pelayanan')return;const el=$('f'+i),have=new Set([...el.options].map(o=>o.value));
+  [...new Set(D.anggota.map(a=>a[f[0]]).filter(Boolean))].forEach(v=>{if(!have.has(v))el.insertAdjacentHTML('beforeend','<option>'+esc(v)+'</option>')})})}
+function goUmat(F,u){syncOpts();$('f_q').value='';FLT.forEach((f,i)=>$('f'+i).value=F[f[0]]||'');$('f_u').value=u||'';PG=0;tab(5);renderAll()}
+function renderKF(){$('kf').innerHTML=KF?`<div class="chip">${esc(KF.label)}<button onclick="KF=null;renderKF();renderList()" aria-label="Hapus filter">✕</button></div>`:''}
+function goKel(kind,v){const fn={rumah:k=>(k['Status Rumah']||'Belum diisi')===v,lama:k=>lamaLbl(k)===v,besar:k=>besarLbl(k)===v}[kind];
+  KF=fn?{label:({rumah:'Status rumah',lama:'Lama pernikahan',besar:'Besar keluarga'})[kind]+': '+v,fn:fn}:null;$('q').value='';sel=null;tab(2);renderList();renderDetail();renderKF()}
+$('dash').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;const g=t.dataset;
+  if(g.go==='u'){const F={};if(g.f)F[g.f]=g.v;if(g.f2)F[g.f2]=g.v2;goUmat(F,g.u||'')}else goKel(g.kf,g.v)});
+$('dash').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.go)e.target.click()});
 pulihkan();
 </script>
 </body>
