@@ -188,6 +188,18 @@ main#data{grid-template-columns:320px minmax(0,1fr)}#detail{min-width:0}
 .tamubar{display:none}
 body.tamu .tamubar{display:block;background:#fff6dd;color:#6b4e12;padding:9px 28px;font-size:13px;border-bottom:1px solid #ecd9a0}
 body.tamu [data-l="Tgl lahir"],body.tamu td[data-l=""],body.tamu th.aksi,body.tamu .edt{display:none!important}
+
+/* ===== Header tabel sebagai tombol urut ===== */
+th.sortable{cursor:pointer;user-select:none;white-space:nowrap!important;transition:background .15s,color .15s}
+th.sortable:hover{background:#dfe7f2}
+th.sortable.on{background:#d6e2f2;color:var(--navy)}
+th.sortable .sa{font-style:normal;font-size:10px;margin-left:6px;color:#9aa8bd}
+th.sortable:hover .sa{color:var(--main)}th.sortable.on .sa{color:var(--navy);font-size:11px}
+th.sortable:focus-visible{outline:3px solid #8fb1dc;outline-offset:-3px}
+#all_t,#p_t{max-height:72vh;overflow:auto}
+#all_t th,#p_t th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+.sortbar{display:none;gap:8px;flex:1 1 100%}.sortbar select{flex:1}.sortbar button{padding:8px 14px}
+@media(max-width:900px){.sortbar{display:flex}#all_t,#p_t{max-height:none}}
 </style>
 </head>
 <body>
@@ -216,7 +228,8 @@ body.tamu [data-l="Tgl lahir"],body.tamu td[data-l=""],body.tamu th.aksi,body.ta
 <div class="row sp" style="margin-bottom:12px"><h3 style="margin:0">Data pasangan <span id="p_n" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3><button class="alt adm" onclick="xlsxPas()">Unduh tampilan (Excel)</button></div>
 <input class="search" id="p_q" placeholder="Cari nama suami, istri, atau alamat" oninput="PP=0;renderPas()">
 <div id="p_box"><select id="p_lama" onchange="PP=0;renderPas()"><option value="">Lama pernikahan: semua</option><option value="0-4">Kurang dari 5 tahun</option><option value="5-10">5-10 tahun</option><option value="11-20">11-20 tahun</option><option value="21-30">21-30 tahun</option><option value="31-200">Lebih dari 30 tahun</option><option value="kosong">Tanpa tanggal pernikahan</option></select>
-<select id="p_bln" onchange="PP=0;renderPas()"><option value="">Bulan pernikahan: semua</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
+<select id="p_bln" onchange="PP=0;renderPas()"><option value="">Bulan pernikahan: semua</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+<div class="sortbar"><select id="p_sort" onchange="PSK=this.value;PSD=1;PP=0;renderPas()"><option value="Suami">Urutkan: Suami</option><option value="Istri">Urutkan: Istri</option><option value="Tgl Pernikahan">Urutkan: Tgl pernikahan</option><option value="Lama">Urutkan: Lama (th)</option><option value="Usia Suami">Urutkan: Usia suami</option><option value="Usia Istri">Urutkan: Usia istri</option><option value="Alamat">Urutkan: Alamat</option><option value="Telepon">Urutkan: Telepon</option></select><button type="button" class="alt" id="p_dir" onclick="PSD=-PSD;PP=0;renderPas()" aria-label="Balik urutan">▲</button></div></div>
 <div class="tw" id="p_t"></div><div class="row sp" id="p_p" style="margin-top:12px"></div><p id="p_note" style="color:var(--mute);font-size:13px;margin:10px 0 0"></p></div></section>
 <section id="imp" style="display:none;max-width:1200px;margin:auto;padding:16px"></section>
 <main id="data" style="display:none">
@@ -528,9 +541,9 @@ function allRows(){
     return true});
   r.sort((a,b)=>{const x=a[SK],y=b[SK];const c=SK==='Usia'?(x===''?-1:+x)-(y===''?-1:+y):String(x).localeCompare(String(y),'id');return c*SD||urutAng(a,b)||String(a.Nama).localeCompare(String(b.Nama),'id')});
   return r}
-function renderAll(){syncOpts();const r=allRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PG>=pages)PG=pages-1;const v=r.slice(PG*N,PG*N+N);
+function renderAll(){syncOpts();$('f_sort').value=SK;$('f_dir').textContent=SD>0?'▲':'▼';const r=allRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PG>=pages)PG=pages-1;const v=r.slice(PG*N,PG*N+N);
   $('all_n').textContent='('+r.length+' dari '+D.anggota.length+' jiwa)';
-  $('all_t').innerHTML=r.length?`<table class="rs"><tr><th class="aksi">Aksi</th>${ACOL.map(c=>`<th data-l="${c[1]}" style="cursor:pointer" onclick="sortAll('${c[0]}')">${c[1]}${SK===c[0]?(SD>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
+  $('all_t').innerHTML=r.length?`<table class="rs"><tr><th class="aksi">Aksi</th>${ACOL.map(c=>`<th class="sortable${SK===c[0]?' on':''}" data-l="${c[1]}" tabindex="0" aria-sort="${SK===c[0]?(SD>0?'ascending':'descending'):'none'}" title="Klik untuk mengurutkan" onclick="sortAll('${c[0]}')" onkeydown="if(event.key==='Enter')sortAll('${c[0]}')">${c[1]}<i class="sa">${SK===c[0]?(SD>0?'▲':'▼'):'↕'}</i></th>`).join('')}</tr>`+
     v.map(a=>`<tr style="cursor:pointer" title="Buka data keluarga" onclick="pick('${a['ID Keluarga']}');tab(2)"><td data-l="" style="white-space:nowrap"><button class="alt" onclick="event.stopPropagation();editUmat('${a.ID}')">Edit</button> <button class="del" onclick="event.stopPropagation();delAng('${a.ID}')">Hapus</button></td>${ACOL.map(c=>`<td data-l="${c[1]}">${esc(a[c[0]])}</td>`).join('')}</tr>`).join('')+'</table>':'<div class="empty">Tidak ada data yang cocok.</div>';
   $('all_p').innerHTML=`<button class="alt" ${PG?'':'disabled'} onclick="PG--;renderAll()">Sebelumnya</button><span style="font:13px system-ui,sans-serif;color:var(--mute)">Halaman ${PG+1} dari ${pages}</span><button class="alt" ${PG<pages-1?'':'disabled'} onclick="PG++;renderAll()">Berikutnya</button>`}
 function editUmat(id){const a=D.anggota.find(x=>x.ID===id);if(!a)return;sel=a['ID Keluarga'];formAng(id)}
@@ -539,11 +552,11 @@ let LM='masuk';function modeLogin(m){LM=m;const d=m==='daftar';$('m1').classList
   $('l_h').textContent=d?'Buat akun umat':'Selamat datang';$('l_p2').textContent=d?'Setelah mendaftar, akun aktif setelah disetujui admin lingkungan.':'Masuk untuk mengelola data umat lingkungan.';
   $('l_go').textContent=d?'Daftar':'Masuk';$('l_err').textContent=''}
 (()=>{const T=['','Dashboard','Data keluarga','Akun pengguna','Impor dari Excel','Data seluruh umat'],o=tab;tab=function(n){o(n);$('ptitle').textContent=T[n]}})();
-const usiaA=a=>a._usia!==undefined?a._usia:usiaA(a);
+const usiaA=a=>a._usia!==undefined?a._usia:umur(a['Tgl Lahir']);
 const URUT={'Kepala Keluarga':0,Istri:1,Suami:1,Anak:2,Menantu:3,Cucu:4,'Orang Tua':5,Saudara:6,Lainnya:7};
 function urutAng(a,b){const x=URUT[a.Hubungan]??8,y=URUT[b.Hubungan]??8;if(x!==y)return x-y;const l=a['Tgl Lahir']||'9999',m=b['Tgl Lahir']||'9999';return l<m?-1:l>m?1:0}
 const DC=[['Nama','Nama'],['Hubungan','Hubungan'],['Jenis Kelamin','L/P'],['Tgl Lahir','Tgl lahir'],['Status Baptis','Baptis'],['Pendidikan','Pendidikan'],['Status Pekerjaan','Status kerja'],['Jenis Pekerjaan/Instansi','Pekerjaan/instansi'],['Komuni','Komuni'],['Krisma','Krisma'],['Status Perkawinan','Perkawinan'],['Pelayanan','Pelayanan']];
-$('f_box').insertAdjacentHTML('beforeend','<select id="f_sort" class="only-m" onchange="SK=this.value;SD=1;PG=0;renderAll()">'+ACOL.map(c=>`<option value="${c[0]}">Urutkan: ${c[1]}</option>`).join('')+'</select>');$('f_sort').value=SK;
+$('f_box').insertAdjacentHTML('beforeend','<div class="sortbar"><select id="f_sort" onchange="SK=this.value;SD=1;PG=0;renderAll()">'+ACOL.map(c=>`<option value="${c[0]}">Urutkan: ${c[1]}</option>`).join('')+'</select><button type="button" class="alt" id="f_dir" onclick="SD=-SD;PG=0;renderAll()" aria-label="Balik urutan">▲</button></div>');$('f_sort').value=SK;
 let KF=null;
 function syncOpts(){FLT.forEach((f,i)=>{if(f[0]==='Pelayanan')return;const el=$('f'+i),have=new Set([...el.options].map(o=>o.value));
   [...new Set(D.anggota.map(a=>a[f[0]]).filter(Boolean))].forEach(v=>{if(!have.has(v))el.insertAdjacentHTML('beforeend','<option>'+esc(v)+'</option>')})})}
@@ -568,9 +581,9 @@ function pasRows(){const q=$('p_q').value.toLowerCase(),lm=$('p_lama').value,bl=
     if(lm){const L=x.Lama;if(lm==='kosong'){if(L!=='')return false}else{const ab=lm.split('-').map(Number);if(L===''||L<ab[0]||L>ab[1])return false}}return true});
   const num=['Lama','Usia Suami','Usia Istri'].includes(PSK);
   r.sort((a,b)=>{const x=a[PSK],y=b[PSK],c=num?(x===''?-1:x)-(y===''?-1:y):String(x).localeCompare(String(y),'id');return c*PSD||String(a.Suami).localeCompare(String(b.Suami),'id')});return r}
-function renderPas(){const all=pasAll(),r=pasRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PP>=pages)PP=pages-1;const v=r.slice(PP*N,PP*N+N);
+function renderPas(){$('p_sort').value=PSK;$('p_dir').textContent=PSD>0?'▲':'▼';const all=pasAll(),r=pasRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PP>=pages)PP=pages-1;const v=r.slice(PP*N,PP*N+N);
   $('p_n').textContent='('+r.length+' dari '+all.length+' pasangan)';
-  $('p_t').innerHTML=r.length?`<table class="rs"><tr><th class="aksi">Aksi</th><th>No</th>${PCOL.map(c=>`<th style="cursor:pointer" onclick="sortPas('${c[0]}')">${c[1]}${PSK===c[0]?(PSD>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
+  $('p_t').innerHTML=r.length?`<table class="rs"><tr><th class="aksi">Aksi</th><th>No</th>${PCOL.map(c=>`<th class="sortable${PSK===c[0]?' on':''}" data-l="${c[1]}" tabindex="0" aria-sort="${PSK===c[0]?(PSD>0?'ascending':'descending'):'none'}" title="Klik untuk mengurutkan" onclick="sortPas('${c[0]}')" onkeydown="if(event.key==='Enter')sortPas('${c[0]}')">${c[1]}<i class="sa">${PSK===c[0]?(PSD>0?'▲':'▼'):'↕'}</i></th>`).join('')}</tr>`+
     v.map((x,i)=>`<tr style="cursor:pointer" title="Buka data keluarga" onclick="pick('${x.id}');tab(2)"><td data-l="" style="white-space:nowrap"><button class="alt" onclick="event.stopPropagation();formKel('${x.id}')">Ubah</button></td><td data-l="No">${PP*N+i+1}</td>`+
     PCOL.map(c=>`<td data-l="${c[1]}">${esc(c[0]==='Tgl Pernikahan'?fmtTgl(x[c[0]]):x[c[0]])}</td>`).join('')+'</tr>').join('')+'</table>'
     :'<div class="empty">Belum ada pasangan yang cocok. Pasangan dibaca dari anggota berhubungan "Kepala Keluarga" dan "Istri" atau "Suami".</div>';
