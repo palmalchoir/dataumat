@@ -216,6 +216,51 @@ a.wa{flex:none;background:#e7f6ec;color:#1b6b3a;border-radius:6px;padding:5px 10
 .chipb{background:#fff;color:var(--main);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px}.chipb i{font-style:normal}
 .chipb:hover{background:var(--main2)}.chipb.on{background:var(--navy);border-color:var(--navy);color:#fff}
 @media(max-width:900px){#jad,#kun{padding:16px!important}#jad td,#kun td{display:flex;gap:10px;border:0;padding:3px 0;white-space:normal;font-size:14px}}
+
+/* ===== v3: pasangan kartu, jadwal agenda ===== */
+#jad,#kun,#pas{max-width:1400px!important}
+button.sm{padding:5px 11px;font-size:13px}
+.vt{width:auto}.vt button{padding:6px 14px}
+.pstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.ps{background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:10px 14px}.ps b{display:block;font:600 26px/1.1 var(--serif);color:var(--navy)}.ps span{font-size:12.5px;color:var(--mute)}
+#p_box.cv .sortbar{display:flex;flex:0 1 330px}
+.cpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.cp{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.cp:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(27,42,73,.12)}
+.cp-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;font:600 16px var(--serif);letter-spacing:.02em}
+.cp-n{flex:1;min-width:0}.cp-n b{display:block;font:600 15px/1.25 var(--serif);overflow-wrap:anywhere}.cp-n span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.bd{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:#e8eef7;color:var(--main)}
+.bd.t25{background:#f3e7c9;color:#7a5a12}.bd.t50{background:#e9dcee;color:#5b3a5e}.bd.t-{background:#eef0f3;color:#8a94a6}
+.cp-m{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#4a5568;margin-top:5px}
+.cp-m svg,.jm svg{flex:none;width:15px;height:15px;margin-top:2px;fill:none;stroke:#8a94a6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cp-f{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--mute)}
+.jl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.jcats{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:96px}
+.jcat{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#3b4658;padding:10px 12px;border-radius:7px;font-weight:500}
+.jcat i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}.jcat span{flex:1}
+.jcat em{font-style:normal;font-size:12px;min-width:22px;text-align:center;background:#eef2f7;border-radius:999px;padding:1px 7px;color:var(--mute)}
+.jcat:hover{background:#f3f6fa}.jcat.on{background:var(--navy);color:#fff}.jcat.on em{background:rgba(255,255,255,.18);color:#fff}
+.jh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.jh h2{margin:0;font-size:26px}.jh p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.jm-h{font:600 13px var(--ui);color:var(--mute);margin:20px 0 8px;letter-spacing:.01em}
+.ji{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+.jd{flex:none;width:64px;text-align:center;background:#f3f6fa;background:color-mix(in srgb,var(--c) 11%,#fff);border-radius:8px;padding:6px 4px}
+.jd b{display:block;font:600 28px/1 var(--serif);color:var(--c)}.jd span{display:block;font-size:12px;font-weight:600;color:#3b4658}.jd small{display:block;font-size:11px;color:var(--mute)}
+.jb{flex:1;min-width:0}.jt{font:600 16px var(--serif);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg{font-style:normal;font:600 11px var(--ui);padding:2px 8px;border-radius:999px;background:#e8eef7;color:var(--main)}.tg.now{background:var(--gold);color:#fff}
+.jm{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:5px;font-size:13px;color:#4a5568}.jm span{display:inline-flex;gap:6px;align-items:flex-start}
+.jp{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.jp span{background:#f3f6fa;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px}
+.jc{margin-top:8px;font-size:13px;color:var(--mute)}.ja{display:flex;gap:6px;flex:none}
+.jempty{text-align:center;background:#fff;border:1px dashed #c7d0de;border-radius:12px;padding:44px 20px;margin-top:10px}
+.jempty div{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:#eef2f7;display:grid;place-items:center}.jempty svg{width:26px;height:26px;fill:none;stroke:var(--main);stroke-width:1.7}
+.jempty b{display:block;font:600 18px var(--serif)}.jempty p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.gh{margin-top:26px}.gh h3{margin:0 0 4px;font-size:18px}.gh p{margin:0 0 12px;color:var(--mute);font-size:13px}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.gc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}.gc b{font:600 15px var(--serif)}.gc span{font-size:12.5px;color:var(--mute);margin-bottom:8px}.gc button{align-self:flex-start}
+@media(max-width:900px){.jl{grid-template-columns:1fr}.jcats{flex-direction:row;overflow-x:auto;position:static;padding:6px}.jcat{width:auto;white-space:nowrap;flex:none}.ji{flex-wrap:wrap}.ja{width:100%}.pstat{grid-template-columns:1fr 1fr}.cpg{grid-template-columns:1fr}}
+.seg button{white-space:nowrap}
+.cp{display:flex;flex-direction:column}.cp-f{margin-top:auto}.cp>.cp-m:last-of-type{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -233,7 +278,7 @@ a.wa{flex:none;background:#e7f6ec;color:#1b6b3a;border-radius:6px;padding:5px 10
 <nav class="nav"><button class="tab adm on" id="t1" onclick="tab(1)"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 8h6V4h-6z"/></svg><span>Dashboard</span></button><button class="tab adm vw" id="t5" onclick="tab(5)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg><span>Data umat</span></button><button class="tab adm vw" id="t6" onclick="tab(6)"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg><span>Data pasangan</span></button><button class="tab" id="t2" onclick="tab(2)"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Data keluarga</span></button><button class="tab" id="t7" onclick="tab(7)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>Jadwal</span></button><button class="tab adm" id="t8" onclick="tab(8)"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span>Kunjungan</span></button><button class="tab adm" id="t4" onclick="tab(4)"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Impor Excel</span></button><button class="tab adm" id="t3" onclick="tab(3)"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><span>Akun</span></button></nav><span class="sp1"></span>
 <div class="who" id="me"></div><button class="side-btn" id="btnSandi" onclick="gantiSandi()">Ganti sandi</button><button class="side-btn" onclick="logout()">Keluar</button></aside>
 <div class="content"><div class="top"><div><h1 id="ptitle">Dashboard</h1><div class="sub" id="sum"></div></div>
-<div class="row"><button class="alt adm" onclick="window.print()">Cetak laporan</button><button class="alt adm" onclick="xlsxSemua()">Unduh Excel</button></div></div>
+<div class="row"><button class="alt adm" id="b_cetak" onclick="window.print()">Cetak laporan</button><button class="alt adm" id="b_xlsx" onclick="xlsxSemua()">Unduh semua (Excel)</button></div></div>
 <div class="tamubar">Mode tamu: hanya untuk melihat. No KK dan tanggal lahir disembunyikan.</div>
 <section id="dash"></section>
 <section id="akun" style="display:none;max-width:1200px;margin:auto;padding:16px"></section>
@@ -242,7 +287,8 @@ a.wa{flex:none;background:#e7f6ec;color:#1b6b3a;border-radius:6px;padding:5px 10
 <input class="search" id="f_q" placeholder="Cari nama, kepala keluarga, atau alamat" oninput="PG=0;renderAll()"><div id="f_box"></div>
 <div class="tw" id="all_t"></div><div class="row sp" id="all_p" style="margin-top:12px"></div></div></section>
 <section id="pas" style="display:none;max-width:1400px;margin:auto"><div class="card">
-<div class="row sp" style="margin-bottom:12px"><h3 style="margin:0">Data pasangan <span id="p_n" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3><button class="alt adm" onclick="xlsxPas()">Unduh tampilan (Excel)</button></div>
+<div class="row sp" style="margin-bottom:12px"><h3 style="margin:0">Data pasangan <span id="p_n" style="font-weight:400;color:var(--mute);font-size:14px"></span></h3><div class="row"><div class="seg vt"><button id="pv1" class="on" onclick="PV='kartu';PP=0;renderPas()">Kartu</button><button id="pv2" onclick="PV='tabel';PP=0;renderPas()">Tabel</button></div><button class="alt adm" onclick="xlsxPas()">Unduh Excel</button></div></div>
+<div id="p_sum" class="pstat"></div>
 <input class="search" id="p_q" placeholder="Cari nama suami, istri, atau alamat" oninput="PP=0;renderPas()">
 <div id="p_box"><select id="p_lama" onchange="PP=0;renderPas()"><option value="">Lama pernikahan: semua</option><option value="0-4">Kurang dari 5 tahun</option><option value="5-10">5-10 tahun</option><option value="11-20">11-20 tahun</option><option value="21-30">21-30 tahun</option><option value="31-200">Lebih dari 30 tahun</option><option value="kosong">Tanpa tanggal pernikahan</option></select>
 <select id="p_bln" onchange="PP=0;renderPas()"><option value="">Bulan pernikahan: semua</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
@@ -628,12 +674,21 @@ function pasRows(){const q=$('p_q').value.toLowerCase(),lm=$('p_lama').value,bl=
     if(lm){const L=x.Lama;if(lm==='kosong'){if(L!=='')return false}else{const ab=lm.split('-').map(Number);if(L===''||L<ab[0]||L>ab[1])return false}}return true});
   const num=['Lama','Usia Suami','Usia Istri'].includes(PSK);
   r.sort((a,b)=>{const x=a[PSK],y=b[PSK],c=num?(x===''?-1:x)-(y===''?-1:y):String(x).localeCompare(String(y),'id');return c*PSD||String(a.Suami).localeCompare(String(b.Suami),'id')});return r}
-function renderPas(){$('p_sort').value=PSK;$('p_dir').textContent=PSD>0?'▲':'▼';const all=pasAll(),r=pasRows(),N=25,pages=Math.max(1,Math.ceil(r.length/N));if(PP>=pages)PP=pages-1;const v=r.slice(PP*N,PP*N+N);
+const IC={cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>'};
+const ini=n=>String(n||'').trim().slice(0,1).toUpperCase();let PV='kartu';
+function renderPas(){$('p_sort').value=PSK;$('p_dir').textContent=PSD>0?'▲':'▼';$('p_box').classList.toggle('cv',PV==='kartu');$('pv1').classList.toggle('on',PV==='kartu');$('pv2').classList.toggle('on',PV!=='kartu');
+  const all=pasAll(),r=pasRows(),N=PV==='kartu'?24:25,pages=Math.max(1,Math.ceil(r.length/N));if(PP>=pages)PP=pages-1;const v=r.slice(PP*N,PP*N+N);
+  const ls=all.map(x=>x.Lama).filter(x=>x!==''),yr=new Date().getFullYear(),jub=all.filter(x=>x['Tgl Pernikahan']&&[25,40,50,60].includes(yr-+x['Tgl Pernikahan'].slice(0,4))).length;
+  $('p_sum').innerHTML=[[all.length,'Pasangan'],[ls.length?Math.round(ls.reduce((a,b)=>a+b,0)/ls.length):'-','Rata-rata lama menikah (th)'],[all.filter(x=>x.Lama!==''&&x.Lama<5).length,'Menikah kurang dari 5 th'],[jub,'Jubileum tahun ini (25, 40, 50, 60 th)']].map(a=>`<div class="ps"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
   $('p_n').textContent='('+r.length+' dari '+all.length+' pasangan)';
-  $('p_t').innerHTML=r.length?`<table class="rs"><tr><th class="aksi">Aksi</th><th>No</th>${PCOL.map(c=>`<th class="sortable${PSK===c[0]?' on':''}" data-l="${c[1]}" tabindex="0" aria-sort="${PSK===c[0]?(PSD>0?'ascending':'descending'):'none'}" title="Klik untuk mengurutkan" onclick="sortPas('${c[0]}')" onkeydown="if(event.key==='Enter')sortPas('${c[0]}')">${c[1]}<i class="sa">${PSK===c[0]?(PSD>0?'▲':'▼'):'↕'}</i></th>`).join('')}</tr>`+
-    v.map((x,i)=>`<tr style="cursor:pointer" title="Buka data keluarga" onclick="pick('${x.id}');tab(2)"><td data-l="" style="white-space:nowrap"><button class="alt" onclick="event.stopPropagation();formKel('${x.id}')">Ubah</button></td><td data-l="No">${PP*N+i+1}</td>`+
-    PCOL.map(c=>`<td data-l="${c[1]}">${esc(c[0]==='Tgl Pernikahan'?fmtTgl(x[c[0]]):x[c[0]])}</td>`).join('')+'</tr>').join('')+'</table>'
-    :'<div class="empty">Belum ada pasangan yang cocok. Pasangan dibaca dari anggota berhubungan "Kepala Keluarga" dan "Istri" atau "Suami".</div>';
+  const empty='<div class="empty">Belum ada pasangan yang cocok. Pasangan dibaca dari anggota berhubungan "Kepala Keluarga" dan "Istri" atau "Suami".</div>';
+  if(PV==='kartu')$('p_t').innerHTML=r.length?'<div class="cpg">'+v.map(x=>{const L=x.Lama,t=L===''?'t-':L>=50?'t50':L>=25?'t25':'t0',ua=x['Usia Suami']===''?'-':x['Usia Suami'],ub=x['Usia Istri']===''?'-':x['Usia Istri'];
+    return `<div class="cp" onclick="pick('${x.id}');tab(2)"><div class="cp-top"><div class="av" style="background:${PAL[(x.Suami.length+x.Istri.length)%PAL.length]}">${ini(x.Suami)}${ini(x.Istri)}</div><div class="cp-n"><b>${esc(x.Suami)}</b><span>&amp; ${esc(x.Istri)}</span></div><i class="bd ${t}">${L===''?'Tgl kosong':L+' th'}</i></div>
+    <div class="cp-m">${IC.cal}<span>${x['Tgl Pernikahan']?fmtTgl(x['Tgl Pernikahan']):'Tanggal pernikahan belum diisi'}</span></div><div class="cp-m">${IC.pin}<span>${esc(x.Alamat)||'-'}</span></div>${x.Telepon?`<div class="cp-m">${IC.phone}<span>${esc(x.Telepon)}</span></div>`:''}
+    <div class="cp-f"><span>Usia ${ua} · ${ub} th</span><button class="alt sm edt" onclick="event.stopPropagation();formKel('${x.id}')">Ubah</button></div></div>`}).join('')+'</div>':empty;
+  else $('p_t').innerHTML=r.length?`<table class="rs"><tr><th class="aksi">Aksi</th><th>No</th>${PCOL.map(c=>`<th class="sortable${PSK===c[0]?' on':''}" data-l="${c[1]}" tabindex="0" aria-sort="${PSK===c[0]?(PSD>0?'ascending':'descending'):'none'}" title="Klik untuk mengurutkan" onclick="sortPas('${c[0]}')" onkeydown="if(event.key==='Enter')sortPas('${c[0]}')">${c[1]}<i class="sa">${PSK===c[0]?(PSD>0?'▲':'▼'):'↕'}</i></th>`).join('')}</tr>`+
+    v.map((x,i)=>`<tr style="cursor:pointer" title="Buka data keluarga" onclick="pick('${x.id}');tab(2)"><td data-l="" style="white-space:nowrap"><button class="alt sm" onclick="event.stopPropagation();formKel('${x.id}')">Ubah</button></td><td data-l="No">${PP*N+i+1}</td>`+
+    PCOL.map(c=>`<td data-l="${c[1]}">${esc(c[0]==='Tgl Pernikahan'?fmtTgl(x[c[0]]):x[c[0]])}</td>`).join('')+'</tr>').join('')+'</table>':empty;
   $('p_p').innerHTML=`<button class="alt" ${PP?'':'disabled'} onclick="PP--;renderPas()">Sebelumnya</button><span style="font:13px system-ui,sans-serif;color:var(--mute)">Halaman ${PP+1} dari ${pages}</span><button class="alt" ${PP<pages-1?'':'disabled'} onclick="PP++;renderPas()">Berikutnya</button>`;
   $('p_note').textContent=(D.keluarga.length-all.length)+' keluarga tanpa pasangan tidak ditampilkan di sini.'}
 function sortPas(k){if(PSK===k)PSD=-PSD;else{PSK=k;PSD=1}renderPas()}
@@ -669,16 +724,21 @@ function extra(){const ad=ME&&ME.role==='admin',km={};D.keluarga.forEach(k=>km[k
   h+=card('Kelengkapan data <small class="sub2">yang belum diisi</small>',hbar([{label:'Tanggal lahir',value:A.filter(a=>!a['Tgl Lahir']).length,a:{go:'u',u:'kosong'}},u('Jenis kelamin','Jenis Kelamin'),u('Pendidikan','Pendidikan'),u('Status pekerjaan','Status Pekerjaan'),u('Status baptis','Status Baptis'),kk('No KK keluarga','No KK'),kk('Telepon keluarga','Telepon'),kk('Alamat keluarga','Alamat')],null,C.brick));
   return h}
 const JN=['Doa Lingkungan','Tugas Tata Tertib','Tugas Parkir','Tugas Tata Altar','Tugas Koor','Latihan Koor'];let JK='Doa Lingkungan',JP=false;
+const JC={'Doa Lingkungan':C.teal,'Tugas Tata Tertib':C.navy,'Tugas Parkir':C.gold,'Tugas Tata Altar':C.plum,'Tugas Koor':C.brick,'Latihan Koor':C.sky},BLNS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function giliranHtml(){const t=hariIni(),last={},fut=new Set();(D.jadwal||[]).filter(j=>j.jenis==='Doa Lingkungan'&&j.id_keluarga).forEach(j=>{if(j.tanggal>=t)fut.add(j.id_keluarga);else if(!last[j.id_keluarga]||j.tanggal>last[j.id_keluarga])last[j.id_keluarga]=j.tanggal});
   const c=D.keluarga.filter(k=>!fut.has(k.ID)&&members(k.ID).length).sort((a,b)=>(last[a.ID]||'').localeCompare(last[b.ID]||'')||a['Kepala Keluarga'].localeCompare(b['Kepala Keluarga'])).slice(0,6);
-  return `<h3 style="margin:18px 0 6px">Usulan giliran tuan rumah</h3><p class="sub2" style="margin:0 0 8px">Keluarga yang belum pernah atau paling lama tidak menjadi tuan rumah, dan belum punya jadwal mendatang.</p><div class="gl">${c.map(k=>`<div class="ur"><span>${esc(k['Kepala Keluarga'])}<small>${last[k.ID]?'Terakhir: '+fmtH(last[k.ID]):'Belum pernah'}</small></span><button class="alt" onclick="formJad(null,'${k.ID}')">Jadwalkan</button></div>`).join('')}</div>`}
-function renderJad(){const ad=ME&&ME.role==='admin',t=hariIni(),doa=JK==='Doa Lingkungan',tug=JK.startsWith('Tugas'),pet=tug||JK==='Latihan Koor';
-  const r=(D.jadwal||[]).filter(j=>j.jenis===JK&&(JP?j.tanggal<t:j.tanggal>=t)).sort((a,b)=>JP?b.tanggal.localeCompare(a.tanggal):a.tanggal.localeCompare(b.tanggal));
-  $('jad').innerHTML=`<div class="card"><div class="row sp"><h3 style="margin:0">${JK}</h3>${ad?'<button onclick="formJad()">Tambah jadwal</button>':''}</div>
-  <div class="chips">${JN.map(n=>`<button class="chipb${n===JK?' on':''}" onclick="JK='${n}';renderJad()">${n}</button>`).join('')}</div>
-  <div class="chips"><button class="chipb${JP?'':' on'}" onclick="JP=false;renderJad()">Akan datang</button><button class="chipb${JP?' on':''}" onclick="JP=true;renderJad()">Sudah lewat</button></div>
-  <div class="tw">${r.length?`<table class="rs"><tr><th>Tanggal</th><th>${tug?'Waktu / misa':'Jam'}</th>${doa?'<th>Tuan rumah</th>':''}${pet?`<th>${tug?'Petugas':'Dirigen / pengisi'}</th>`:''}<th>Lokasi</th><th>Catatan</th>${ad?'<th class="aksi"></th>':''}</tr>`+
-   r.map(j=>`<tr><td data-l="Tanggal">${fmtH(j.tanggal)}</td><td data-l="Jam">${esc(j.jam)}</td>${doa?`<td data-l="Tuan rumah"><b>${esc(j.tuan_rumah)}</b></td>`:''}${pet?`<td data-l="Petugas">${esc(j.petugas)}</td>`:''}<td data-l="Lokasi">${esc(j.lokasi)}</td><td data-l="Catatan">${esc(j.catatan)}</td>${ad?`<td data-l=""><button class="alt" onclick="formJad('${j.id}')">Ubah</button> <button class="del" onclick="hapusJad('${j.id}')">Hapus</button></td>`:''}</tr>`).join('')+'</table>':'<div class="empty">Belum ada jadwal.</div>'}</div>${doa&&ad?giliranHtml():''}</div>`}
+  return `<div class="gh"><h3>Usulan giliran tuan rumah</h3><p>Keluarga yang belum pernah atau paling lama tidak menjadi tuan rumah, dan belum punya jadwal mendatang.</p><div class="gg">${c.map(k=>`<div class="gc"><b>${esc(k['Kepala Keluarga'])}</b><span>${last[k.ID]?'Terakhir: '+fmtH(last[k.ID]):'Belum pernah jadi tuan rumah'}</span><button class="alt sm" onclick="formJad(null,'${k.ID}')">Jadwalkan</button></div>`).join('')}</div></div>`}
+function renderJad(){const ad=ME&&ME.role==='admin',t=hariIni(),J=D.jadwal||[],doa=JK==='Doa Lingkungan',up=n=>J.filter(j=>j.jenis===n&&j.tanggal>=t).length;
+  const r=J.filter(j=>j.jenis===JK&&(JP?j.tanggal<t:j.tanggal>=t)).sort((a,b)=>JP?b.tanggal.localeCompare(a.tanggal):a.tanggal.localeCompare(b.tanggal));
+  const tm=new Date();tm.setDate(tm.getDate()+1);const bsk=tm.toLocaleDateString('sv-SE');let cur='',items='';
+  r.forEach(j=>{const ym=j.tanggal.slice(0,7);if(ym!==cur){cur=ym;items+=`<h4 class="jm-h">${BLN[+ym.slice(5)-1]} ${ym.slice(0,4)}</h4>`}
+    const p=j.tanggal.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]),tag=j.tanggal===t?'<i class="tg now">Hari ini</i>':j.tanggal===bsk?'<i class="tg">Besok</i>':'';
+    const pet=!doa&&j.petugas?`<div class="jp">${j.petugas.split(',').map(x=>x.trim()).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
+    items+=`<div class="ji" style="--c:${JC[j.jenis]||C.navy}"><div class="jd"><b>${p[2]}</b><span>${BLNS[p[1]-1]}</span><small>${HARI[dt.getDay()]}</small></div><div class="jb"><div class="jt">${doa?'Tuan rumah: '+esc(j.tuan_rumah):esc(JK)}${tag}</div>
+    <div class="jm">${j.jam?`<span>${IC.clock}${esc(j.jam)}</span>`:''}${j.lokasi?`<span>${IC.pin}${esc(j.lokasi)}</span>`:''}</div>${pet}${j.catatan?`<div class="jc">${esc(j.catatan)}</div>`:''}</div>${ad?`<div class="ja"><button class="alt sm" onclick="formJad('${j.id}')">Ubah</button><button class="del sm" onclick="hapusJad('${j.id}')">Hapus</button></div>`:''}</div>`});
+  $('jad').innerHTML=`<div class="jl"><nav class="jcats">${JN.map(n=>`<button class="jcat${n===JK?' on':''}" style="--c:${JC[n]}" onclick="JK='${n}';renderJad()"><i></i><span>${n}</span><em>${up(n)}</em></button>`).join('')}</nav>
+  <div class="jr"><div class="jh"><div><h2>${JK}</h2><p>${up(JK)} jadwal mendatang</p></div><div class="row"><div class="seg"><button class="${JP?'':'on'}" onclick="JP=false;renderJad()">Akan datang</button><button class="${JP?'on':''}" onclick="JP=true;renderJad()">Sudah lewat</button></div>${ad?'<button onclick="formJad()">Tambah jadwal</button>':''}</div></div>
+  ${items||`<div class="jempty"><div>${IC.cal}</div><b>${JP?'Belum ada riwayat jadwal':'Belum ada jadwal mendatang'}</b><p>${ad?'Klik Tambah jadwal untuk membuat jadwal '+JK+'.':'Jadwal akan tampil di sini setelah diatur oleh pengurus.'}</p></div>`}${doa&&ad&&!JP?giliranHtml():''}</div></div>`}
 function jadUi(){const j=$('j_jenis').value,doa=j==='Doa Lingkungan',tug=j.startsWith('Tugas');$('j_kelw').style.display=doa?'':'none';$('j_petw').style.display=doa?'none':'';
   $('j_petL').textContent=tug?'Petugas':'Dirigen / pengisi';$('j_jamL').textContent=tug?'Waktu / misa':'Jam'}
 let JE=null;
@@ -705,6 +765,7 @@ function simpanKun(){if(!$('v_tgl').value||!$('v_kel').value){msg('Tanggal dan k
   call('kunjSimpan',[{id:KE,tanggal:$('v_tgl').value,id_keluarga:$('v_kel').value,petugas:$('v_pet').value.trim(),catatan:$('v_cat').value.trim()}],()=>{$('dKun').close();msg('Kunjungan tersimpan');load()})}
 function hapusKun(id){if(confirm('Hapus catatan ini?'))call('kunjHapus',[id],()=>{msg('Catatan dihapus');load()})}
 (()=>{const o=tab;tab=function(n){o(n);$('jad').style.display=n==7?'block':'none';$('kun').style.display=n==8?'block':'none';$('t7').classList.toggle('on',n==7);$('t8').classList.toggle('on',n==8);
+  const adm=ME&&ME.role==='admin';$('b_cetak').style.display=adm&&n==1?'':'none';$('b_xlsx').style.display=adm&&n==5?'':'none';
   if(n==7){$('ptitle').textContent='Jadwal';renderJad()}if(n==8){$('ptitle').textContent='Catatan kunjungan';renderKun()}}})();
 pulihkan();
 </script>
