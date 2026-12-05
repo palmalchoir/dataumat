@@ -92,7 +92,7 @@ create policy prof_admin_ubah on public.profiles for update
 create policy set_admin on public.pengaturan for all
   using (public.peran() = 'admin') with check (public.peran() = 'admin');
 
--- Mode tamu: statistik tanpa data pribadi, tanggal dibulatkan ke tahun.
+-- Mode tamu: bisa melihat data seperti admin, kecuali No KK dan tanggal lahir (hanya usia).
 create function public.tamu_aktif() returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((select nilai = '1' from public.pengaturan where kunci = 'tamu'), false) $$;
@@ -103,20 +103,27 @@ begin
   if not public.tamu_aktif() then raise exception 'Akses tamu dinonaktifkan'; end if;
   return jsonb_build_object(
     'keluarga', (select coalesce(jsonb_agg(jsonb_build_object(
-        'id', id, 'status_rumah', status_rumah,
-        'tgl_pernikahan', case when tgl_pernikahan is null then null
-                               else make_date(extract(year from tgl_pernikahan)::int, 7, 1) end)), '[]'::jsonb)
+        'id', id, 'kepala_keluarga', kepala_keluarga, 'alamat', alamat,
+        'tgl_pernikahan', tgl_pernikahan, 'telepon', telepon,
+        'status_rumah', status_rumah, 'catatan', catatan)), '[]'::jsonb)   -- no_kk disembunyikan
       from public.keluarga),
     'anggota', (select coalesce(jsonb_agg(jsonb_build_object(
-        'id', id, 'id_keluarga', id_keluarga, 'jenis_kelamin', jenis_kelamin,
-        'status_baptis', status_baptis, 'pendidikan', pendidikan,
-        'status_pekerjaan', status_pekerjaan, 'komuni', komuni, 'krisma', krisma,
-        'status_perkawinan', status_perkawinan, 'pelayanan', pelayanan,
-        'tgl_lahir', case when tgl_lahir is null then null
-                          else make_date(extract(year from tgl_lahir)::int, 7, 1) end)), '[]'::jsonb)
+        'id', id, 'id_keluarga', id_keluarga, 'nama', nama, 'hubungan', hubungan,
+        'jenis_kelamin', jenis_kelamin, 'status_baptis', status_baptis,
+        'pendidikan', pendidikan, 'status_pekerjaan', status_pekerjaan,
+        'jenis_pekerjaan', jenis_pekerjaan, 'catatan', catatan, 'komuni', komuni,
+        'krisma', krisma, 'status_perkawinan', status_perkawinan, 'pelayanan', pelayanan,
+        'usia', case when tgl_lahir is null then null
+                     else extract(year from age(current_date, tgl_lahir))::int end)), '[]'::jsonb)  -- tgl_lahir disembunyikan, usia saja
       from public.anggota));
 end $$;
 grant execute on function public.tamu_aktif(), public.data_tamu() to anon, authenticated;
+
+-- Izin Data API. Sejak 2026 Supabase tidak lagi memberi izin otomatis pada tabel baru,
+-- tanpa GRANT ini aplikasi menerima "permission denied" meski aturan RLS sudah benar.
+grant select, insert, update, delete on public.keluarga, public.anggota to authenticated;
+grant select, update on public.profiles, public.pengaturan to authenticated;
+grant execute on function public.peran(), public.kel_saya() to authenticated;
 
 -- SETELAH Anda mendaftar di aplikasi dengan email Anda, jadikan diri Anda admin:
 -- update public.profiles set role = 'admin', status = 'aktif' where email = 'EMAIL_ANDA@contoh.com';

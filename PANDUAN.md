@@ -6,9 +6,20 @@ Isi folder ini:
 
 | File | Fungsi |
 |---|---|
-| `index.html` | Seluruh aplikasi (tanpa build step) |
+| `index.html` | Kerangka halaman |
+| `css/app.css` | Seluruh tampilan |
+| `js/app.js` | Logika utama (login, data, dashboard, jadwal) |
+| `js/riwayat.js` | Riwayat perubahan |
+| `js/data-tools.js` | Cadangan Excel dan Rapikan data |
+| `js/boot.js` | Dijalankan terakhir: PWA dan pemulihan login |
 | `config.js` | Alamat dan kunci Supabase (Anda isi) |
-| `supabase/schema.sql` | Tabel, aturan akses, mode tamu |
+| `sw.js`, `manifest.webmanifest` | Agar aplikasi bisa dipasang di layar utama HP |
+| `assets/` | Logo, ikon, template impor Excel |
+| `supabase/schema.sql` | Tabel dasar, aturan akses, mode tamu |
+| `supabase/tambahan-v2.sql` | Status anggota, jadwal, kunjungan |
+| `supabase/tambahan-v3.sql` | Riwayat perubahan |
+
+**Penting:** semua file dan folder di atas harus ikut diunggah ke GitHub dengan struktur yang sama. Cara termudah: ekstrak zip, lalu seret seluruh isi folder `umat-supabase` ke halaman unggah GitHub (**Add file > Upload files**). Folder ikut terunggah.
 
 ## Tahap 1. Buat proyek Supabase
 1. Daftar di supabase.com, lalu **New project**.
@@ -18,13 +29,23 @@ Isi folder ini:
 ## Tahap 2. Buat database
 1. Buka **SQL Editor > New query**.
 2. Tempel seluruh isi `supabase/schema.sql`, lalu klik **Run**. Hasilnya harus "Success".
-3. Cek di **Table Editor**: ada tabel `keluarga`, `anggota`, `profiles`, `pengaturan`.
+3. Skrip ini sudah memuat perintah `GRANT`. Sejak 2026 Supabase tidak lagi memberi izin otomatis pada tabel baru, jadi tanpa itu login gagal dengan "permission denied".
+4. Cek di **Table Editor**: ada tabel `keluarga`, `anggota`, `profiles`, `pengaturan`.
+
+## Tahap 2b. Jalankan tambahan fitur (status anggota, jadwal, kunjungan)
+1. Buka **SQL Editor > New query**, tempel isi `supabase/tambahan-v2.sql`, lalu **Run**.
+2. Proyek yang sudah berjalan: cukup jalankan file ini sekali. Proyek baru: jalankan `schema.sql` dulu, baru file ini.
+3. Tanpa langkah ini, menu Jadwal dan Kunjungan kosong dan status anggota tidak tersimpan.
+
+## Tahap 2c. Aktifkan riwayat perubahan
+Jalankan `supabase/tambahan-v3.sql` satu kali di SQL Editor. Setelah itu setiap tambah, ubah, dan hapus tercatat otomatis dan bisa dilihat admin di menu **Riwayat**.
 
 ## Tahap 3. Atur login
 1. Buka **Authentication > Sign In / Providers > Email**.
 2. Matikan **Confirm email**. Persetujuan admin sudah menjadi penjaga akses, jadi umat tidak perlu konfirmasi email. (Jika dibiarkan aktif, umat harus klik link email dulu dan email konfirmasi gratis dibatasi jumlahnya.)
 3. Biarkan **Allow new users to sign up** aktif, karena umat mendaftar sendiri.
-4. Nanti setelah Tahap 6, kembali ke **Authentication > URL Configuration** dan isi **Site URL** dengan alamat GitHub Pages Anda.
+4. Nanti setelah Tahap 6, kembali ke **Authentication > URL Configuration**. Isi **Site URL** dan tambahkan alamat GitHub Pages Anda di **Redirect URLs**. Ini wajib agar tautan **Lupa kata sandi** kembali ke aplikasi.
+5. Email reset dari Supabase bawaan dibatasi jumlahnya per jam. Jika umat banyak, pasang SMTP sendiri di **Authentication > SMTP Settings**.
 
 ## Tahap 4. Isi config.js
 1. Buka **Project Settings > API** (atau **API Keys**).
@@ -56,7 +77,7 @@ Dari aplikasi lama (Apps Script), klik **Unduh Excel**. File itu sudah memakai f
 5. Untuk data pernikahan lingkungan, pakai `data-keluarga-paulus-malang-siap-impor.xlsx`.
 
 ## Tahap 8. Mode tamu dan akun umat
-- **Mode tamu** aktif secara bawaan. Tamu hanya melihat dashboard statistik, tanpa nama, alamat, atau telepon. Admin bisa mematikannya di tab **Akun**.
+- **Mode tamu** aktif secara bawaan. Tamu bisa melihat data seperti admin (dashboard, Data umat, Data keluarga, Data pasangan) tetapi hanya membaca: **No KK disembunyikan dan tanggal lahir diganti usia**, serta tidak ada tombol ubah, hapus, impor, atau unduh. Admin bisa mematikannya di tab **Akun**.
 - **Akun umat:** umat membuka alamat aplikasi, klik **Daftar akun umat baru**, lalu menunggu. Admin membuka tab **Akun**, klik **Setujui**, memilih keluarganya, dan menyimpan. Umat hanya melihat dan mengubah keluarganya sendiri.
 
 ## Tahap 9. Uji sebelum dipakai
@@ -66,8 +87,11 @@ Dari aplikasi lama (Apps Script), klik **Unduh Excel**. File itu sudah memakai f
 - [ ] Tamu: hanya dashboard, tanpa nama.
 - [ ] Muat ulang halaman: login tetap tersimpan.
 
+## Tahap 9b. Pasang di HP (opsional)
+Buka alamat aplikasi di Chrome (Android) lalu pilih **Tambahkan ke layar utama**, atau di Safari (iPhone) pilih **Bagikan > Tambah ke Layar Utama**. Aplikasi tampil seperti aplikasi biasa. Data tetap diambil langsung dari Supabase dan tidak disimpan di HP.
+
 ## Tahap 10. Perawatan
 - **Proyek gratis dijeda** setelah seminggu tanpa aktivitas database. Pulihkan lewat tombol **Resume project** di dashboard Supabase (data tetap ada). Pemakaian rutin biasanya cukup mencegahnya. Paket Pro menghilangkan jeda dan menambah backup otomatis.
-- **Backup manual:** tiap bulan klik **Unduh Excel** di aplikasi dan simpan file-nya. Paket gratis tidak punya backup otomatis.
+- **Backup manual:** tiap bulan buka menu **Impor Excel** lalu klik **Unduh cadangan lengkap** (keluarga, anggota, jadwal, kunjungan) dan simpan file-nya. Paket gratis tidak punya backup otomatis.
 - **Ubah kode:** edit file di GitHub, lalu **Commit**. Halaman diperbarui dalam beberapa menit.
 - **Lupa kata sandi:** admin tidak bisa melihat kata sandi. Atur ulang lewat Supabase **Authentication > Users**.
