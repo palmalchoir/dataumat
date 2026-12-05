@@ -77,7 +77,13 @@ async function masuk(session){
   if(!p||p.status!=='aktif'){await sb.auth.signOut();throw new Error(p&&p.status==='ditolak'?'Akun ditolak atau dinonaktifkan admin.':'Akun menunggu persetujuan admin.')}
   ME={email:p.email,role:p.role,idKel:p.id_keluarga||''};$('login').style.display='none';start()}
 async function doLogin(){$('l_err').textContent='';try{const r=await sb.auth.signInWithPassword({email:$('l_u').value.trim(),password:$('l_p').value});
-  if(r.error)throw new Error('Email atau kata sandi salah');await masuk(r.data.session)}catch(e){$('l_err').textContent=e.message}}
+  if(r.error)throw r.error;await masuk(r.data.session)}catch(e){$('l_err').textContent=loginErr(e)}}
+function loginErr(e){const m=String(e&&e.message||e);
+  if(/ISI-PROJECT-ID|ISI-ANON/.test(SUPABASE_URL+SUPABASE_ANON_KEY))return 'config.js belum diisi dengan URL dan kunci Supabase Anda.';
+  if(/fetch|network|load failed|timeout/i.test(m)||e.status===0||e.status>=500)return 'Tidak bisa terhubung ke Supabase. Periksa koneksi internet, isi config.js, atau apakah proyek Supabase sedang dijeda (Resume project).';
+  if(/not confirmed/i.test(m))return 'Email belum dikonfirmasi. Cek email Anda, atau matikan Confirm email di pengaturan Auth Supabase.';
+  if(/invalid login|credentials/i.test(m)||e.status===400)return 'Email atau kata sandi salah';
+  return m}
 async function doDaftar(){$('l_err').textContent='';const email=$('l_u').value.trim(),password=$('l_p').value;
   if(!email||password.length<6){$('l_err').textContent='Isi email dan kata sandi (minimal 6 karakter), lalu klik Daftar.';return}
   const r=await sb.auth.signUp({email,password});if(r.error){$('l_err').textContent=r.error.message;return}
@@ -112,12 +118,15 @@ const AKT=a=>(a['Status Anggota']||'Aktif')==='Aktif';
 let _mx=null,_md=null;
 function membersAll(id){if(_md!==D){_mx={};D.anggota.forEach(a=>(_mx[a['ID Keluarga']]=_mx[a['ID Keluarga']]||[]).push(a));_md=D}return _mx[id]||[]}
 function members(id){return membersAll(id).filter(AKT)}
-const inis=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase(),avc=n=>PAL[String(n||'').length%PAL.length];
+const inis=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase(),GR=()=>[[C.navy,C.sky],[C.teal,C.navy],[C.gold,C.brick],[C.plum,C.navy],[C.sky,C.teal],[C.brick,C.plum],[C.gray,C.navy]],avc=n=>{const G=GR(),g=G[String(n||'').length%G.length];return `linear-gradient(135deg,${g[0]},${g[1]})`},rbc=h=>h==='Kepala Keluarga'?'r-kep':/Istri|Suami/.test(h||'')?'r-psg':h==='Anak'?'r-ank':'';
+const PI={users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 010 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/>',rings:'<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',star:'<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',sprout:'<path d="M12 20v-8M12 12c0-3 2-5 6-5 0 4-2 6-6 5zM12 14c0-2.5-1.8-4-5-4 0 3.5 1.8 5 5 4z"/>',male:'<circle cx="10" cy="14" r="4.5"/><path d="M13.5 10.5L19 5M15 5h4v4"/>',female:'<circle cx="12" cy="9" r="4.5"/><path d="M12 13.5V20M9 17h6"/>'};
+const PSC=()=>({p:[[C.navy,PI.rings],[C.teal,PI.clock],[C.sky,PI.sprout],[C.gold,PI.star]],a:[[C.navy,PI.users],[C.sky,PI.male],[C.rose,PI.female],[C.gold,PI.clock]]});
+const psTile=(a,i,k)=>{const t=PSC()[k][i];return `<div class="ps" style="--c:${t[0]}"><i class="pi"><svg viewBox="0 0 24 24">${t[1]}</svg></i><div><b>${a[0]}</b><span>${a[1]}</span></div></div>`};
 let AV='kartu',MV='kartu';
-const skm=(l,ok)=>`<span class="sk${ok?' y':''}">${l}</span>`;
-function pcard(a,o){const ak=AKT(a),u=usiaA(a),ls=['Jenis Kelamin','Status Perkawinan'];
-  return `<div class="pc${ak?'':' nonaktif'}"${o.go?` onclick="pick('${a['ID Keluarga']}');tab(2)"`:''}><div class="pc-top"><div class="av" style="background:${avc(a.Nama)}">${inis(a.Nama)}</div><div class="pc-n"><b>${esc(a.Nama)}</b><span>${a.Hubungan?`<i class="rb">${esc(a.Hubungan)}</i>`:''}${o.kel?esc(o.kel):''}</span></div>${ak?'':`<i class="bd t-">${esc(a['Status Anggota'])}</i>`}</div>
-  <div class="pc-c">${a['Jenis Kelamin']?`<span class="bd">${esc(a['Jenis Kelamin'])}</span>`:''}<span class="bd">${u==null||u===''?'Usia -':u+' th'}</span>${skm('Baptis',a['Status Baptis']==='Sudah dibaptis')}${skm('Komuni',a.Komuni==='Sudah')}${skm('Krisma',a.Krisma==='Sudah')}</div>
+const skm=(l,ok,c)=>`<span class="sk${ok?' y '+c:''}">${l}</span>`;
+function pcard(a,o){const ak=AKT(a),u=usiaA(a),gk=a['Jenis Kelamin']==='Laki-laki'?'L':a['Jenis Kelamin']==='Perempuan'?'P':'x';
+  return `<div class="pc g-${gk}${ak?'':' nonaktif'}"${o.go?` onclick="pick('${a['ID Keluarga']}');tab(2)"`:''}><div class="pc-top"><div class="av g-${gk}">${inis(a.Nama)}</div><div class="pc-n"><b>${esc(a.Nama)}</b><span>${a.Hubungan?`<i class="rb ${rbc(a.Hubungan)}">${esc(a.Hubungan)}</i>`:''}${o.kel?esc(o.kel):''}</span></div>${ak?'':`<i class="bd t-">${esc(a['Status Anggota'])}</i>`}</div>
+  <div class="pc-c">${a['Jenis Kelamin']?`<span class="bd">${esc(a['Jenis Kelamin'])}</span>`:''}<span class="bd">${u==null||u===''?'Usia -':u+' th'}</span>${skm('Baptis',a['Status Baptis']==='Sudah dibaptis','sb')}${skm('Komuni',a.Komuni==='Sudah','sk2')}${skm('Krisma',a.Krisma==='Sudah','sr')}</div>
   ${(a.Pendidikan||a['Status Pekerjaan'])?`<div class="pc-l">${[a.Pendidikan,a['Status Pekerjaan'],a['Jenis Pekerjaan/Instansi']].filter(Boolean).map(esc).join(' · ')}</div>`:''}
   ${a.Pelayanan?`<div class="jp">${a.Pelayanan.split(', ').filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
   <div class="cp-f"><span>${esc(a['Status Perkawinan'])||'&nbsp;'}</span><span class="row edt"><button class="alt sm" onclick="event.stopPropagation();editUmat('${a.ID}')">Edit</button><button class="del sm" onclick="event.stopPropagation();delAng('${a.ID}')">Hapus</button></span></div></div>`}
@@ -176,7 +185,7 @@ function saveAng(){
 }
 function delAng(id){if(confirm('Hapus anggota ini?'))call('hapusAnggota',[id],()=>{msg('Anggota dihapus');load()})}
 
-const C={navy:'#25456b',gold:'#b8862b',teal:'#2f7d6d',brick:'#a43a2f',sky:'#5b8fc7',plum:'#7a4f7d',gray:'#98a2b3'};
+const C={navy:'#25456b',gold:'#b8862b',teal:'#2f7d6d',brick:'#a43a2f',sky:'#5b8fc7',plum:'#7a4f7d',gray:'#98a2b3',rose:'#b4546b'};
 const PAL=[C.navy,C.teal,C.gold,C.brick,C.sky,C.plum,C.gray];
 function tglNikah(t){const d=new Date(t);return t&&!isNaN(d)?d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' ('+umur(t)+' tahun)':'-'}
 function tab(n){$('dash').style.display=n==1?'block':'none';$('data').style.display=n==2?'grid':'none';$('akun').style.display=n==3?'block':'none';$('imp').style.display=n==4?'block':'none';$('all').style.display=n==5?'block':'none';[1,2,3,4,5].forEach(i=>$('t'+i).classList.toggle('on',n==i));if(n==3)renderAkun();if(n==4)renderImp()}
@@ -284,7 +293,7 @@ function allRows(){
 function renderAll(){syncOpts();$('f_sort').value=SK;$('f_dir').textContent=SD>0?'▲':'▼';$('f_box').classList.toggle('cv',AV==='kartu');$('av1').classList.toggle('on',AV==='kartu');$('av2').classList.toggle('on',AV!=='kartu');
   const r=allRows(),N=AV==='kartu'?24:25,pages=Math.max(1,Math.ceil(r.length/N));if(PG>=pages)PG=pages-1;const v=r.slice(PG*N,PG*N+N);
   const us=r.map(a=>a.Usia).filter(x=>x!==''&&x!=null);
-  $('a_sum').innerHTML=[[r.length,'Jiwa ditampilkan'],[r.filter(a=>a['Jenis Kelamin']==='Laki-laki').length,'Laki-laki'],[r.filter(a=>a['Jenis Kelamin']==='Perempuan').length,'Perempuan'],[us.length?Math.round(us.reduce((a,b)=>a+ +b,0)/us.length):'-','Rata-rata usia (th)']].map(a=>`<div class="ps"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+  $('a_sum').innerHTML=[[r.length,'Jiwa ditampilkan'],[r.filter(a=>a['Jenis Kelamin']==='Laki-laki').length,'Laki-laki'],[r.filter(a=>a['Jenis Kelamin']==='Perempuan').length,'Perempuan'],[us.length?Math.round(us.reduce((a,b)=>a+ +b,0)/us.length):'-','Rata-rata usia (th)']].map((a,i)=>psTile(a,i,'a')).join('');
   $('all_n').textContent='('+r.length+' dari '+D.anggota.filter(AKT).length+' jiwa)';
   const empty='<div class="jempty"><div>'+IC.id+'</div><b>Tidak ada data yang cocok</b><p>Ubah kata kunci atau hapus sebagian filter.</p></div>';
   $('all_t').innerHTML=!r.length?empty:AV==='kartu'?'<div class="pcg">'+v.map(a=>pcard(a,{go:1,kel:a['Kepala Keluarga']})).join('')+'</div>':
@@ -331,11 +340,11 @@ const ini=n=>String(n||'').trim().slice(0,1).toUpperCase();let PV='kartu';
 function renderPas(){$('p_sort').value=PSK;$('p_dir').textContent=PSD>0?'▲':'▼';$('p_box').classList.toggle('cv',PV==='kartu');$('pv1').classList.toggle('on',PV==='kartu');$('pv2').classList.toggle('on',PV!=='kartu');
   const all=pasAll(),r=pasRows(),N=PV==='kartu'?24:25,pages=Math.max(1,Math.ceil(r.length/N));if(PP>=pages)PP=pages-1;const v=r.slice(PP*N,PP*N+N);
   const ls=all.map(x=>x.Lama).filter(x=>x!==''),yr=new Date().getFullYear(),jub=all.filter(x=>x['Tgl Pernikahan']&&[25,40,50,60].includes(yr-+x['Tgl Pernikahan'].slice(0,4))).length;
-  $('p_sum').innerHTML=[[all.length,'Pasangan'],[ls.length?Math.round(ls.reduce((a,b)=>a+b,0)/ls.length):'-','Rata-rata lama menikah (th)'],[all.filter(x=>x.Lama!==''&&x.Lama<5).length,'Menikah kurang dari 5 th'],[jub,'Jubileum tahun ini (25, 40, 50, 60 th)']].map(a=>`<div class="ps"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+  $('p_sum').innerHTML=[[all.length,'Pasangan'],[ls.length?Math.round(ls.reduce((a,b)=>a+b,0)/ls.length):'-','Rata-rata lama menikah (th)'],[all.filter(x=>x.Lama!==''&&x.Lama<5).length,'Menikah kurang dari 5 th'],[jub,'Jubileum tahun ini (25, 40, 50, 60 th)']].map((a,i)=>psTile(a,i,'p')).join('');
   $('p_n').textContent='('+r.length+' dari '+all.length+' pasangan)';
   const empty='<div class="empty">Belum ada pasangan yang cocok. Pasangan dibaca dari anggota berhubungan "Kepala Keluarga" dan "Istri" atau "Suami".</div>';
   if(PV==='kartu')$('p_t').innerHTML=r.length?'<div class="cpg">'+v.map(x=>{const L=x.Lama,t=L===''?'t-':L>=50?'t50':L>=25?'t25':'t0',ua=x['Usia Suami']===''?'-':x['Usia Suami'],ub=x['Usia Istri']===''?'-':x['Usia Istri'];
-    return `<div class="cp" onclick="pick('${x.id}');tab(2)"><div class="cp-top"><div class="av" style="background:${PAL[(x.Suami.length+x.Istri.length)%PAL.length]}">${ini(x.Suami)}${ini(x.Istri)}</div><div class="cp-n"><b>${esc(x.Suami)}</b><span>&amp; ${esc(x.Istri)}</span></div><i class="bd ${t}">${L===''?'Tgl kosong':L+' th'}</i></div>
+    return `<div class="cp ${t}" onclick="pick('${x.id}');tab(2)"><div class="cp-top"><div class="av cpl">${ini(x.Suami)}${ini(x.Istri)}</div><div class="cp-n"><b>${esc(x.Suami)}</b><span><em>&amp;</em> ${esc(x.Istri)}</span></div><i class="bd ${t}">${L===''?'Tgl kosong':L+' th'}</i></div>
     <div class="cp-m">${IC.cal}<span>${x['Tgl Pernikahan']?fmtTgl(x['Tgl Pernikahan']):'Tanggal pernikahan belum diisi'}</span></div><div class="cp-m">${IC.pin}<span>${esc(x.Alamat)||'-'}</span></div>${x.Telepon?`<div class="cp-m">${IC.phone}<span>${esc(x.Telepon)}</span></div>`:''}
     <div class="cp-f"><span>Usia ${ua} · ${ub} th</span><button class="alt sm edt" onclick="event.stopPropagation();formKel('${x.id}')">Ubah</button></div></div>`}).join('')+'</div>':empty;
   else $('p_t').innerHTML=r.length?`<table class="rs"><tr><th class="aksi">Aksi</th><th>No</th>${PCOL.map(c=>`<th class="sortable${PSK===c[0]?' on':''}" data-l="${c[1]}" tabindex="0" aria-sort="${PSK===c[0]?(PSD>0?'ascending':'descending'):'none'}" title="Klik untuk mengurutkan" onclick="sortPas('${c[0]}')" onkeydown="if(event.key==='Enter')sortPas('${c[0]}')">${c[1]}<i class="sa">${PSK===c[0]?(PSD>0?'▲':'▼'):'↕'}</i></th>`).join('')}</tr>`+
@@ -420,3 +429,4 @@ function hapusKun(id){if(confirm('Hapus catatan ini?'))call('kunjHapus',[id],()=
 (()=>{const o=tab;tab=function(n){o(n);$('jad').style.display=n==7?'block':'none';$('kun').style.display=n==8?'block':'none';$('t7').classList.toggle('on',n==7);$('t8').classList.toggle('on',n==8);
   const adm=ME&&ME.role==='admin';$('b_cetak').style.display=adm&&n==1?'':'none';$('b_xlsx').style.display=adm&&n==5?'':'none';
   if(n==7){$('ptitle').textContent='Jadwal';renderJad()}if(n==8){$('ptitle').textContent='Catatan kunjungan';renderKun()}}})();
+window.APP_OK=true;
