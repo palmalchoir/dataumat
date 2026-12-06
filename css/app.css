@@ -320,3 +320,5 @@ button.sm{padding:5px 11px;font-size:13px}
 .cp-m svg{stroke:var(--ac,#8a94a6)}
 #f_box select,#p_box select{border-color:#cfd8e6}#f_box select:focus,#p_box select:focus,.search:focus{outline:3px solid #cfe0f5;border-color:var(--main)}
 .cp>.cp-m:nth-last-child(2){margin-bottom:12px}
+
+dialog.wide{width:min(820px,94vw)}
